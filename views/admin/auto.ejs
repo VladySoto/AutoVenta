@@ -120,6 +120,22 @@ const textoPublicacion = lineas.join('\n');
       <% if (!publicado) { %><p class="ayuda">El link al catálogo se agrega cuando el auto está "A la venta".</p><% } %>
     </section>
 
+    <section class="panel" id="redes">
+      <h2>🖼️ Imágenes para redes</h2>
+      <p class="ayuda">Se arman solas con la foto principal, el precio, tu marca y tu WhatsApp. Si cambias la foto o el precio, se actualizan.</p>
+      <div class="imagenes-redes">
+        <figure>
+          <a href="/admin/autos/<%= auto.id %>/imagen/cuadrada" target="_blank"><img src="/admin/autos/<%= auto.id %>/imagen/cuadrada" alt="Imagen cuadrada" loading="lazy"></a>
+          <figcaption>Cuadrada · Marketplace, Facebook, Instagram<br><a class="btn btn-borde" href="/admin/autos/<%= auto.id %>/imagen/cuadrada?descargar=1">Descargar</a></figcaption>
+        </figure>
+        <figure>
+          <a href="/admin/autos/<%= auto.id %>/imagen/vertical" target="_blank"><img src="/admin/autos/<%= auto.id %>/imagen/vertical" alt="Imagen vertical" loading="lazy"></a>
+          <figcaption>Vertical · TikTok, estados de WhatsApp<br><a class="btn btn-borde" href="/admin/autos/<%= auto.id %>/imagen/vertical?descargar=1">Descargar</a></figcaption>
+        </figure>
+      </div>
+      <% if (!fotos.length) { %><p class="ayuda">Sube al menos una foto para que la imagen tenga el auto.</p><% } %>
+    </section>
+
     <section class="panel" id="papeles">
       <h2>Papeles</h2>
       <form method="post" action="/admin/autos/<%= auto.id %>/documentos" class="formulario">

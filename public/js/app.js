@@ -88,6 +88,39 @@
     });
   });
 
+  // Aviso de solicitudes nuevas: revisa cada minuto mientras el panel está abierto
+  const cuerpo = document.body;
+  if (cuerpo.hasAttribute('data-avisos')) {
+    let conocida = Number(cuerpo.getAttribute('data-avisos')) || 0;
+    const tituloBase = document.title;
+    const pintar = function (d) {
+      document.querySelectorAll('[data-aviso-burbuja]').forEach(function (b) { b.textContent = d.nuevas; b.hidden = !d.nuevas; });
+      document.title = (d.nuevas ? '(' + d.nuevas + ') ' : '') + tituloBase;
+    };
+    const revisar = function () {
+      fetch('/admin/api/avisos', { credentials: 'same-origin', headers: { Accept: 'application/json' } })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (d) {
+          if (!d) return;
+          pintar(d);
+          const nueva = d.ultima && d.ultima.id > conocida;
+          if (nueva && location.pathname.indexOf('/admin/solicitudes') !== 0) {
+            const banner = document.querySelector('[data-aviso-banner]');
+            const txt = document.querySelector('[data-aviso-texto]');
+            if (banner && txt) {
+              const auto = [d.ultima.marca, d.ultima.modelo].filter(Boolean).join(' ');
+              txt.textContent = '¡Nueva solicitud! ' + d.ultima.nombre + (auto ? ' quiere venderte su ' + auto : ' quiere venderte su auto') + '. Tienes ' + d.nuevas + ' sin atender.';
+              banner.hidden = false;
+            }
+          }
+          if (d.ultima) conocida = Math.max(conocida, d.ultima.id);
+        })
+        .catch(function () {});
+    };
+    pintar({ nuevas: Number((document.querySelector('[data-aviso-burbuja]') || {}).textContent) || 0 });
+    setInterval(revisar, 60000);
+  }
+
   // Calculadora de oferta máxima
   document.querySelectorAll('[data-calculadora]').forEach(function (c) {
     const campo = function (n) { return c.querySelector('[data-c="' + n + '"]'); };

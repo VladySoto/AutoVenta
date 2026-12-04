@@ -228,6 +228,15 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--acento); ou
 
 .login { max-width: 420px; margin: 2rem auto; }
 
+.imagenes-redes { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; align-items: start; }
+.imagenes-redes figure { margin: 0; }
+.imagenes-redes img { width: 100%; border-radius: 8px; border: 1px solid var(--borde); background: #eef1f5; }
+.imagenes-redes figcaption { font-size: .82rem; color: var(--suave); margin-top: .3rem; display: grid; gap: .35rem; }
+.aviso-nuevo { display: flex; align-items: center; gap: .8rem; flex-wrap: wrap; background: #fff4e5; border-color: #f7c58b; color: #6b3a00; }
+.aviso-nuevo[hidden], .burbuja[hidden] { display: none; }
+.aviso-nuevo span { flex: 1 1 260px; }
+.adm-nav .burbuja { margin-left: .3em; }
+
 /* ---------- Celular ---------- */
 @media (max-width: 860px) {
   .hero-in, .detalle-grid, .dos-col, .dos-col.col-ancha, .tres-col { grid-template-columns: 1fr; }

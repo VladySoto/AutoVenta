@@ -36,6 +36,8 @@ El análisis del rubro está en [`docs/analisis-mercado.md`](docs/analisis-merca
   - Cambiar el estado: en taller, en trámite, a la venta, reservado
   - Registrar la venta y ver la ganancia real
   - Botón para **copiar el texto listo para publicar**
+  - **Imágenes listas para redes**: cuadrada (Marketplace, Facebook) y vertical (TikTok, estados de WhatsApp), con foto, precio, sello de papeles, marca y WhatsApp
+- **Aviso de solicitudes nuevas:** cuando alguien llena el formulario "Vende tu auto", aparece un aviso en el panel y un contador en el menú y en la pestaña del navegador. Se actualiza solo cada minuto.
 - **Solicitudes:**
   - La gente que quiere venderte su auto
   - Calculadora de "¿cuánto ofrecer como máximo?"

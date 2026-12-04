@@ -190,3 +190,38 @@ test('la configuración no acepta links peligrosos', async () => {
   assert.strictEqual(s.marca_nombre, 'Mi Marca');
   assert.match((await request(app).get('/')).text, /Mi Marca/);
 });
+
+test('imágenes para redes: cuadrada y vertical, solo con sesión', async () => {
+  const agent = await loginAgent();
+  const t = await tokenAdmin(agent);
+  const r = await agent.post('/admin/autos/nuevo').type('form').send({ _csrf: t, marca: 'Toyota', modelo: 'Land Cruiser Prado', anio: '2015', compra_fecha: '2026-03-01', compra_precio: '30000', estado: 'venta', precio_publicado: '35500', doc_ruat: '1', doc_gravamenes: '1', doc_robo: '1', doc_infracciones: '1', doc_impuestos: '1' });
+  const id = Number(r.headers.location.split('/').pop());
+  for (const [formato, w, h] of [['cuadrada', 1080, 1080], ['vertical', 1080, 1920]]) {
+    const img = await agent.get(`/admin/autos/${id}/imagen/${formato}`).buffer(true).parse((res, cb) => { const c = []; res.on('data', (d) => c.push(d)); res.on('end', () => cb(null, Buffer.concat(c))); });
+    assert.strictEqual(img.status, 200);
+    const meta = await sharp(img.body).metadata();
+    assert.strictEqual(meta.width, w);
+    assert.strictEqual(meta.height, h);
+  }
+  const desc = await agent.get(`/admin/autos/${id}/imagen/cuadrada?descargar=1`);
+  assert.match(desc.headers['content-disposition'], /attachment/);
+  assert.strictEqual((await agent.get(`/admin/autos/${id}/imagen/otra`)).status, 404);
+  assert.strictEqual((await request(app).get(`/admin/autos/${id}/imagen/cuadrada`)).status, 302);
+});
+
+test('aviso de solicitudes nuevas en el panel', async () => {
+  const agent = await loginAgent();
+  db.prepare("UPDATE solicitudes SET estado = 'contactado'").run();
+  let d = (await agent.get('/admin/api/avisos')).body;
+  assert.strictEqual(d.nuevas, 0);
+  assert.doesNotMatch((await agent.get('/admin/autos')).text, /solicitud nueva/);
+
+  db.prepare("INSERT INTO solicitudes (nombre, telefono, marca, modelo) VALUES ('Pedro Aviso', '71111111', 'Toyota', 'Corolla')").run();
+  d = (await agent.get('/admin/api/avisos')).body;
+  assert.strictEqual(d.nuevas, 1);
+  assert.strictEqual(d.ultima.nombre, 'Pedro Aviso');
+  const html = (await agent.get('/admin/autos')).text;
+  assert.match(html, /1<\/b> solicitud nueva/);
+  assert.match(html, /Pedro Aviso/);
+  assert.strictEqual((await request(app).get('/admin/api/avisos')).status, 302);
+});

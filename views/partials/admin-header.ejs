@@ -1,5 +1,5 @@
 <%- include('head', { privado: true }) %>
-<body class="admin">
+<body class="admin"<% if (typeof avisos !== 'undefined' && avisos) { %> data-avisos="<%= avisos.ultima ? avisos.ultima.id : 0 %>"<% } %>>
 <header class="adm-header">
   <div class="contenedor adm-header-in">
     <a class="logo logo-adm" href="/admin"><span class="logo-icono" aria-hidden="true">🚗</span><strong><%= s.marca_nombre %></strong><span class="etiqueta">Panel</span></a>
@@ -8,7 +8,7 @@
     <nav class="adm-nav" id="adm-nav">
       <a href="/admin" class="<%= ruta === '/admin' ? 'activo' : '' %>">Resumen</a>
       <a href="/admin/autos" class="<%= ruta.startsWith('/admin/autos') ? 'activo' : '' %>">Autos</a>
-      <a href="/admin/solicitudes" class="<%= ruta.startsWith('/admin/solicitudes') ? 'activo' : '' %>">Solicitudes</a>
+      <a href="/admin/solicitudes" class="<%= ruta.startsWith('/admin/solicitudes') ? 'activo' : '' %>">Solicitudes<span class="burbuja" data-aviso-burbuja <%= typeof avisos !== 'undefined' && avisos && avisos.nuevas ? '' : 'hidden' %>><%= typeof avisos !== 'undefined' && avisos ? avisos.nuevas : 0 %></span></a>
       <a href="/admin/caja" class="<%= ruta.startsWith('/admin/caja') ? 'activo' : '' %>">Caja</a>
       <a href="/admin/precios" class="<%= ruta.startsWith('/admin/precios') ? 'activo' : '' %>">Precios mercado</a>
       <a href="/admin/configuracion" class="<%= ruta.startsWith('/admin/configuracion') ? 'activo' : '' %>">Configuración</a>
@@ -20,3 +20,8 @@
 </header>
 <main class="contenedor adm-main">
 <%- include('flash') %>
+<% const verAviso = typeof avisos !== 'undefined' && avisos && avisos.nuevas && !ruta.startsWith('/admin/solicitudes'); %>
+<div class="aviso aviso-nuevo" data-aviso-banner <%= verAviso ? '' : 'hidden' %>>
+  🔔 <span data-aviso-texto><% if (verAviso) { %>Tienes <b><%= avisos.nuevas %></b> solicitud<%= avisos.nuevas === 1 ? '' : 'es' %> nueva<%= avisos.nuevas === 1 ? '' : 's' %> de gente que quiere venderte su auto<%= avisos.ultima ? ` (la última: ${avisos.ultima.nombre}${avisos.ultima.marca ? ', ' + [avisos.ultima.marca, avisos.ultima.modelo].filter(Boolean).join(' ') : ''})` : '' %>.<% } %></span>
+  <a class="btn btn-acento" href="/admin/solicitudes">Ver solicitudes</a>
+</div>

@@ -9,6 +9,7 @@ const { aUsd } = require('../dinero');
 const C = require('../catalogos');
 const { recibirFotos, guardarFotos, borrarFoto, MAX_FOTOS } = require('../imagenes');
 const { verificarCsrf, requiereLogin, limitador } = require('../seguridad');
+const { generarImagen, rutaFotoPrincipal, FORMATOS } = require('../redes');
 
 const texto = (v, max = 200) => { const t = String(v ?? '').trim().slice(0, max); return t || null; };
 const entero = (v) => { const n = parseInt(String(v ?? '').replace(/[^\d-]/g, ''), 10); return Number.isFinite(n) ? n : null; };
@@ -61,6 +62,15 @@ module.exports = function rutasAdmin(db, dirs) {
   });
 
   router.use(requiereLogin);
+
+  // Aviso de solicitudes nuevas en todas las páginas del panel
+  const avisos = () => {
+    const r = db.prepare("SELECT COUNT(*) n, MAX(id) ultima FROM solicitudes WHERE estado = 'nueva'").get();
+    const ult = r.ultima ? db.prepare('SELECT id, nombre, marca, modelo FROM solicitudes WHERE id = ?').get(r.ultima) : null;
+    return { nuevas: r.n, ultima: ult };
+  };
+  router.use((req, res, next) => { res.locals.avisos = avisos(); next(); });
+  router.get('/api/avisos', (req, res) => res.json(avisos()));
 
   // ---------- Resumen ----------
   router.get('/', (req, res) => {
@@ -151,6 +161,20 @@ module.exports = function rutasAdmin(db, dirs) {
       auto, gastos, fotos, refs, maxFotos: MAX_FOTOS, hoy: negocio.hoy(),
       urlPublica: `${base}/auto/${auto.codigo}`,
     });
+  });
+
+  router.get('/autos/:id/imagen/:formato', cargarAuto, async (req, res, next) => {
+    try {
+      const formato = req.params.formato;
+      if (!FORMATOS[formato]) return next();
+      const img = await generarImagen(req.auto, req.settings, formato, rutaFotoPrincipal(db, dirs.autos, req.auto.id));
+      res.type('jpeg');
+      if (req.query.descargar) {
+        const nombre = `${req.auto.codigo}-${req.auto.marca}-${req.auto.modelo}-${formato}`.toLowerCase().replace(/[^a-z0-9-]+/g, '-');
+        res.attachment(nombre + '.jpg');
+      }
+      res.send(img);
+    } catch (e) { next(e); }
   });
 
   router.get('/autos/:id/editar', cargarAuto, (req, res) => {

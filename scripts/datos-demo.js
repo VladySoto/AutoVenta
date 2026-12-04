@@ -32,8 +32,8 @@ async function imagen(color, texto, vista) {
     ${cuerpo.replace(/COLOR/g, color)}
     <circle cx="${vista === 0 ? 360 : 330}" cy="610" r="70" fill="#1f2328"/><circle cx="${vista === 0 ? 360 : 330}" cy="610" r="32" fill="#9aa3ad"/>
     <circle cx="${vista === 0 ? 990 : 870}" cy="610" r="70" fill="#1f2328"/><circle cx="${vista === 0 ? 990 : 870}" cy="610" r="32" fill="#9aa3ad"/>
-    <text x="600" y="250" font-family="sans-serif" font-size="64" font-weight="700" text-anchor="middle" fill="#0f2742">${texto}</text>
-    <text x="600" y="820" font-family="sans-serif" font-size="34" text-anchor="middle" fill="#5d6b7a">Imagen de ejemplo</text>
+    <text x="600" y="780" font-family="sans-serif" font-size="64" font-weight="700" text-anchor="middle" fill="#0f2742">${texto}</text>
+    <text x="600" y="850" font-family="sans-serif" font-size="30" text-anchor="middle" fill="#5d6b7a">Imagen de ejemplo</text>
   </svg>`;
   const nombre = `demo-${Date.now()}-${Math.random().toString(16).slice(2, 8)}.jpg`;
   const buf = Buffer.from(svg);
