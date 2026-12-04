@@ -5,6 +5,12 @@ La marca provisional es **AutoContado** ("Tu auto al contado, hoy"). El nombre, 
 
 El análisis del rubro está en [`docs/analisis-mercado.md`](docs/analisis-mercado.md) y el plan de publicidad en [`docs/plan-publicidad.md`](docs/plan-publicidad.md).
 
+## Capturas
+
+| Catálogo público | Panel: resumen |
+|---|---|
+| ![Catálogo](docs/capturas/catalogo.png) | ![Resumen](docs/capturas/panel-resumen.png) |
+
 ## Qué hace
 
 **Página pública (para clientes)**
