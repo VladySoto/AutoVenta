@@ -10,6 +10,8 @@ const C = require('../catalogos');
 const { recibirFotos, guardarFotos, borrarFoto, MAX_FOTOS } = require('../imagenes');
 const { verificarCsrf, requiereLogin, limitador } = require('../seguridad');
 const { generarImagen, rutaFotoPrincipal, FORMATOS } = require('../redes');
+const QRCode = require('qrcode');
+const { enlaceWhatsapp } = require('../whatsapp');
 
 const texto = (v, max = 200) => { const t = String(v ?? '').trim().slice(0, max); return t || null; };
 const entero = (v) => { const n = parseInt(String(v ?? '').replace(/[^\d-]/g, ''), 10); return Number.isFinite(n) ? n : null; };
@@ -160,7 +162,79 @@ module.exports = function rutasAdmin(db, dirs) {
       titulo: `${auto.codigo} ${auto.marca} ${auto.modelo}`,
       auto, gastos, fotos, refs, maxFotos: MAX_FOTOS, hoy: negocio.hoy(),
       urlPublica: `${base}/auto/${auto.codigo}`,
+      compradores: auto.estado === 'vendido' ? [] : negocio.compradoresPara(db, auto),
+      archivos: db.prepare('SELECT * FROM auto_documentos WHERE auto_id = ? ORDER BY id').all(auto.id),
     });
+  });
+
+  // Hoja con QR para el parabrisas (feria, local)
+  router.get('/autos/:id/hoja', cargarAuto, async (req, res, next) => {
+    try {
+      const base = `${req.protocol}://${req.get('host')}`;
+      const url = `${base}/auto/${req.auto.codigo}`;
+      const wa = enlaceWhatsapp(req.settings.whatsapp, `Hola, vi el ${req.auto.marca} ${req.auto.modelo} ${req.auto.anio || ''} (código ${req.auto.codigo}). ¿Sigue disponible?`);
+      const opciones = { type: 'svg', margin: 1, errorCorrectionLevel: 'M', color: { dark: '#0f2742', light: '#ffffff' } };
+      res.render('admin/hoja', {
+        titulo: `Hoja ${req.auto.codigo}`, auto: { ...req.auto, verificado: negocio.papelesVerificados(req.auto) }, url,
+        qrFicha: await QRCode.toString(url, opciones),
+        qrWa: wa ? await QRCode.toString(wa, opciones) : null,
+      });
+    } catch (e) { next(e); }
+  });
+
+  // Contratos y recibos para imprimir
+  const DOCUMENTOS_IMPRIMIR = {
+    'contrato-venta': 'Documento privado de compraventa (venta)',
+    'recibo-venta': 'Recibo de pago (venta)',
+    'contrato-compra': 'Documento privado de compraventa (compra)',
+    'recibo-compra': 'Recibo de pago (compra)',
+  };
+  router.get('/autos/:id/imprimir/:tipo', cargarAuto, (req, res, next) => {
+    const tipo = req.params.tipo;
+    if (!DOCUMENTOS_IMPRIMIR[tipo]) return next();
+    const esVenta = tipo.endsWith('venta');
+    const a = req.auto;
+    if (esVenta && a.estado !== 'vendido') {
+      aviso(req, 'error', 'Primero registra la venta para imprimir el contrato o el recibo de venta.');
+      return res.redirect(`/admin/autos/${a.id}#venta`);
+    }
+    const negocioParte = { nombre: req.settings.titular_nombre || req.settings.marca_nombre, ci: req.settings.titular_ci };
+    const otra = esVenta
+      ? { nombre: a.comprador_nombre, ci: a.comprador_ci, telefono: a.comprador_telefono }
+      : { nombre: a.vendedor_nombre, ci: a.vendedor_ci, telefono: a.vendedor_telefono };
+    res.render('admin/imprimir', {
+      titulo: DOCUMENTOS_IMPRIMIR[tipo], tipo, esVenta, esContrato: tipo.startsWith('contrato'), auto: a,
+      vendedor: esVenta ? negocioParte : otra,
+      comprador: esVenta ? otra : negocioParte,
+      fecha: esVenta ? a.venta_fecha : a.compra_fecha,
+      precio: esVenta ? a.venta_precio : a.compra_precio,
+      moneda: esVenta ? a.venta_moneda : a.compra_moneda,
+      faltaTitular: !req.settings.titular_nombre || !req.settings.titular_ci,
+    });
+  });
+
+  // Fotos de documentos del auto (RUAT, CI, gravámenes…). Privadas: solo se ven en el panel.
+  router.post('/autos/:id/archivos', cargarAuto, recibirFotos('archivos', 10), verificarCsrf, async (req, res, next) => {
+    try {
+      const nombres = await guardarFotos(req.files, dirs.documentos);
+      const ins = db.prepare('INSERT INTO auto_documentos (auto_id, archivo, descripcion) VALUES (?, ?, ?)');
+      for (const n of nombres) ins.run(req.auto.id, n, texto(req.body.descripcion, 100));
+      aviso(req, nombres.length ? 'ok' : 'error', nombres.length ? `${nombres.length} documento(s) guardado(s).` : 'No se guardó ningún archivo. Sube fotos (JPG o PNG).');
+      res.redirect(`/admin/autos/${req.auto.id}#archivos`);
+    } catch (e) { next(e); }
+  });
+
+  router.get('/autos/:id/archivos/:archivo', cargarAuto, (req, res, next) => {
+    const nombre = path.basename(req.params.archivo);
+    const f = db.prepare("SELECT archivo FROM auto_documentos WHERE auto_id = ? AND (archivo = ? OR 'mini-' || archivo = ?)").get(req.auto.id, nombre, nombre);
+    if (!f) return next();
+    res.sendFile(path.join(dirs.documentos, nombre));
+  });
+
+  router.post('/autos/:id/archivos/:did/eliminar', cargarAuto, (req, res) => {
+    const f = db.prepare('SELECT * FROM auto_documentos WHERE id = ? AND auto_id = ?').get(entero(req.params.did), req.auto.id);
+    if (f) { db.prepare('DELETE FROM auto_documentos WHERE id = ?').run(f.id); borrarFoto(dirs.documentos, f.archivo); }
+    res.redirect(`/admin/autos/${req.auto.id}#archivos`);
   });
 
   router.get('/autos/:id/imagen/:formato', cargarAuto, async (req, res, next) => {
@@ -308,6 +382,53 @@ module.exports = function rutasAdmin(db, dirs) {
       borrarFoto(dirs.autos, f.archivo);
     }
     res.redirect(`/admin/autos/${req.auto.id}#fotos`);
+  });
+
+  // ---------- Compradores en espera ----------
+  function leerComprador(b) {
+    return {
+      nombre: texto(b.nombre, 80), telefono: texto(b.telefono, 20), marca: texto(b.marca, 40), modelo: texto(b.modelo, 40),
+      tipo: opcion(b.tipo, C.TIPOS), combustible: opcion(b.combustible, C.COMBUSTIBLES), anio_min: entero(b.anio_min),
+      precio_max: decimal(b.precio_max), notas: texto(b.notas, 500), canal: opcion(b.canal, C.CANALES),
+    };
+  }
+
+  router.get('/compradores', (req, res) => {
+    const estado = opcion(req.query.estado, C.ESTADOS_COMPRADOR) || 'activo';
+    const compradores = db.prepare('SELECT * FROM compradores WHERE estado = ? ORDER BY id DESC').all(estado)
+      .map((c) => ({ ...c, autos: negocio.autosPara(db, c) }));
+    res.render('admin/compradores', { titulo: 'Compradores en espera', compradores, estado });
+  });
+
+  router.get('/compradores/nuevo', (req, res) => {
+    res.render('admin/comprador-form', { titulo: 'Anotar comprador', c: {}, error: null });
+  });
+
+  router.post('/compradores/nuevo', (req, res) => {
+    const c = leerComprador(req.body);
+    if (!c.nombre || !c.telefono) return res.status(400).render('admin/comprador-form', { titulo: 'Anotar comprador', c, error: 'Pon el nombre y el celular.' });
+    const r = db.prepare(`INSERT INTO compradores (nombre, telefono, marca, modelo, tipo, combustible, anio_min, precio_max, notas, canal)
+      VALUES (@nombre, @telefono, @marca, @modelo, @tipo, @combustible, @anio_min, @precio_max, @notas, @canal)`).run(c);
+    aviso(req, 'ok', 'Comprador anotado. Te mostraremos los autos que le sirvan.');
+    res.redirect(`/admin/compradores/${r.lastInsertRowid}`);
+  });
+
+  router.get('/compradores/:id', (req, res) => {
+    const c = db.prepare('SELECT * FROM compradores WHERE id = ?').get(entero(req.params.id));
+    if (!c) return res.status(404).render('error', { titulo: 'No encontrado', mensaje: 'Ese comprador no existe.' });
+    const base = `${req.protocol}://${req.get('host')}`;
+    res.render('admin/comprador', { titulo: c.nombre, c, autos: negocio.autosPara(db, c), base });
+  });
+
+  router.post('/compradores/:id', (req, res) => {
+    const id = entero(req.params.id);
+    const c = leerComprador(req.body);
+    if (!c.nombre || !c.telefono) { aviso(req, 'error', 'Pon el nombre y el celular.'); return res.redirect(`/admin/compradores/${id}`); }
+    db.prepare(`UPDATE compradores SET nombre=@nombre, telefono=@telefono, marca=@marca, modelo=@modelo, tipo=@tipo, combustible=@combustible,
+      anio_min=@anio_min, precio_max=@precio_max, notas=@notas, canal=@canal, estado=@estado WHERE id=@id`)
+      .run({ ...c, estado: opcion(req.body.estado, C.ESTADOS_COMPRADOR) || 'activo', id });
+    aviso(req, 'ok', 'Guardado.');
+    res.redirect(`/admin/compradores/${id}`);
   });
 
   // ---------- Solicitudes (gente que quiere vender su auto) ----------

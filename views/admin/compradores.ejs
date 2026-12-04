@@ -1,0 +1,27 @@
+<%- include('../partials/admin-header') %>
+<div class="cabecera">
+  <h1>Compradores en espera</h1>
+  <a class="btn" href="/admin/compradores/nuevo">+ Anotar comprador</a>
+</div>
+<p class="ayuda">Gente que busca un auto que todavía no tienes. Cuando publicas un auto que les sirve, aparece aquí y en la ficha del auto para que les escribas. También se anotan solos desde la página web ("Avísenme cuando llegue").</p>
+<nav class="chips">
+  <% for (const [k, t] of Object.entries(cat.ESTADOS_COMPRADOR)) { %><a class="chip <%= estado === k ? 'chip-activo' : '' %>" href="/admin/compradores?estado=<%= k %>"><%= t %></a><% } %>
+</nav>
+<% if (!compradores.length) { %>
+  <div class="vacio"><p>No hay compradores aquí.</p></div>
+<% } else { %>
+<table class="tabla tabla-responsiva panel">
+  <thead><tr><th>Desde</th><th>Persona</th><th>Busca</th><th>Autos que le sirven</th></tr></thead>
+  <tbody>
+  <% for (const c of compradores) { %>
+    <tr>
+      <td data-t="Desde"><%= c.created_at.slice(0, 10) %></td>
+      <td data-t="Persona"><a href="/admin/compradores/<%= c.id %>"><%= c.nombre %></a><br><small><%= c.telefono %></small></td>
+      <td data-t="Busca"><%- include('../partials/pide', { c }) %></td>
+      <td data-t="Le sirven"><% if (c.autos.length) { %><b class="positivo"><%= c.autos.length %> auto<%= c.autos.length === 1 ? '' : 's' %></b> · <a href="/admin/compradores/<%= c.id %>">avisarle</a><% } else { %><small>Ninguno todavía</small><% } %></td>
+    </tr>
+  <% } %>
+  </tbody>
+</table>
+<% } %>
+<%- include('../partials/admin-footer') %>

@@ -21,7 +21,7 @@
     <span class="mini"><% if (a.foto) { %><img src="/fotos/mini-<%= a.foto %>" alt="" loading="lazy"><% } else { %>📷<% } %></span>
     <span class="info">
       <strong><%= a.codigo %> · <%= a.marca %> <%= a.modelo %> <%= a.anio || '' %></strong>
-      <small><span class="estado estado-<%= a.estado %>"><%= cat.ESTADOS_AUTO[a.estado] %></span> <%= a.placa ? '· ' + a.placa : '' %> · <%= a.dias %> días <%= a.verificado ? '· ✔ papeles' : '' %></small>
+      <small><span class="estado estado-<%= a.estado %>"><%= cat.ESTADOS_AUTO[a.estado] %></span> <%= a.placa ? '· ' + a.placa : '' %> · <%= a.dias %> días <%= a.verificado ? '· ✔ papeles' : '' %><%= a.visitas ? ' · 👁 ' + a.visitas : '' %></small>
     </span>
     <span class="cifras">
       <small>Costo <%= $.usd(a.costoUsd) %></small>

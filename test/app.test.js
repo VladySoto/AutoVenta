@@ -225,3 +225,99 @@ test('aviso de solicitudes nuevas en el panel', async () => {
   assert.match(html, /Pedro Aviso/);
   assert.strictEqual((await request(app).get('/admin/api/avisos')).status, 302);
 });
+
+test('números en letras para contratos', () => {
+  const { numeroALetras, montoEnLetras } = require('../src/dinero');
+  assert.strictEqual(numeroALetras(12500), 'doce mil quinientos');
+  assert.strictEqual(numeroALetras(21000), 'veintiún mil');
+  assert.strictEqual(numeroALetras(31100), 'treinta y un mil cien');
+  assert.strictEqual(numeroALetras(1250000), 'un millón doscientos cincuenta mil');
+  assert.strictEqual(montoEnLetras(16500, 'USD'), '16.500 (dieciséis mil quinientos 00/100) dólares estadounidenses');
+  assert.match(montoEnLetras(5000, 'BOB'), /cinco mil 00\/100\) bolivianos/);
+});
+
+test('compradores en espera: se anotan desde la web y se cruzan con los autos publicados', async () => {
+  const visitante = request.agent(app);
+  const page = await visitante.get('/buscar');
+  const r = await visitante.post('/buscar').type('form').send({ _csrf: csrfDe(page.text), nombre: 'Elena Espera', telefono: '72223333', marca: 'mazda', tipo: 'sedan', precio_max: '9000' });
+  assert.strictEqual(r.headers.location, '/buscar/gracias');
+  const c = db.prepare("SELECT * FROM compradores WHERE nombre = 'Elena Espera'").get();
+  assert.strictEqual(c.canal, 'web');
+
+  const agent = await loginAgent();
+  const t = await tokenAdmin(agent);
+  const crear = async (datos) => {
+    const x = await agent.post('/admin/autos/nuevo').type('form').send({ _csrf: t, compra_fecha: '2026-04-01', compra_precio: '6000', estado: 'venta', ...datos });
+    return Number(x.headers.location.split('/').pop());
+  };
+  const caro = await crear({ marca: 'Mazda', modelo: '3', tipo: 'sedan', precio_publicado: '9500' });
+  const sirve = await crear({ marca: 'Mazda', modelo: '3', tipo: 'sedan', precio_publicado: '8800' });
+  const otroTipo = await crear({ marca: 'Mazda', modelo: 'CX-5', tipo: 'vagoneta', precio_publicado: '8000' });
+  const ids = (autos) => autos.map((a) => a.id);
+  assert.deepStrictEqual(ids(negocio.autosPara(db, c)), [sirve]);
+  assert.match((await agent.get(`/admin/autos/${sirve}`)).text, /Elena Espera/);
+  assert.doesNotMatch((await agent.get(`/admin/autos/${caro}`)).text, /Elena Espera/);
+  assert.doesNotMatch((await agent.get(`/admin/autos/${otroTipo}`)).text, /Elena Espera/);
+  const ficha = await agent.get(`/admin/compradores/${c.id}`);
+  assert.match(ficha.text, /wa\.me\/59172223333/);
+  // Si ya compró, deja de aparecer
+  await agent.post(`/admin/compradores/${c.id}`).type('form').send({ _csrf: t, nombre: 'Elena Espera', telefono: '72223333', marca: 'mazda', tipo: 'sedan', precio_max: '9000', estado: 'atendido' }).expect(302);
+  assert.doesNotMatch((await agent.get(`/admin/autos/${sirve}`)).text, /Elena Espera/);
+});
+
+test('visitas: cuentan los clientes, no el dueño ni las vistas previas de WhatsApp', async () => {
+  const agent = await loginAgent();
+  const t = await tokenAdmin(agent);
+  const x = await agent.post('/admin/autos/nuevo').type('form').send({ _csrf: t, marca: 'Kia', modelo: 'Rio', compra_fecha: '2026-04-01', compra_precio: '5000', estado: 'venta', precio_publicado: '6500' });
+  const id = Number(x.headers.location.split('/').pop());
+  const { codigo } = db.prepare('SELECT codigo FROM autos WHERE id = ?').get(id);
+  const navegador = 'Mozilla/5.0 (Linux; Android 13) Chrome/120 Mobile';
+  await request(app).get(`/auto/${codigo}`).set('User-Agent', navegador).expect(200);
+  await request(app).get(`/auto/${codigo}`).set('User-Agent', navegador).expect(200);
+  await request(app).get(`/auto/${codigo}`).set('User-Agent', 'WhatsApp/2.23.20.0').expect(200);
+  await agent.get(`/auto/${codigo}`).set('User-Agent', navegador).expect(200);
+  assert.strictEqual(db.prepare('SELECT visitas FROM autos WHERE id = ?').get(id).visitas, 2);
+});
+
+test('hoja QR, contratos/recibos y documentos privados', async () => {
+  const agent = await loginAgent();
+  const t = await tokenAdmin(agent);
+  const x = await agent.post('/admin/autos/nuevo').type('form').send({
+    _csrf: t, marca: 'Toyota', modelo: 'Hilux', anio: '2014', placa: '1234ABC', compra_fecha: '2026-04-01', compra_precio: '21000',
+    vendedor_nombre: 'Pedro Vendedor', vendedor_ci: '111222', estado: 'venta', precio_publicado: '24500',
+  });
+  const id = Number(x.headers.location.split('/').pop());
+
+  let hoja = await agent.get(`/admin/autos/${id}/hoja`);
+  assert.strictEqual((hoja.text.match(/<svg/g) || []).length, 1, 'sin WhatsApp configurado, solo el QR de la ficha');
+  db.prepare("UPDATE settings SET value = '71234567' WHERE key = 'whatsapp'").run();
+  hoja = await agent.get(`/admin/autos/${id}/hoja`);
+  assert.match(hoja.text, /WhatsApp 71234567/);
+  assert.strictEqual(hoja.status, 200);
+  assert.strictEqual((hoja.text.match(/<svg/g) || []).length >= 2, true, 'dos códigos QR');
+  assert.match(hoja.text, /\$us 24\.500/);
+
+  const contrato = await agent.get(`/admin/autos/${id}/imprimir/contrato-compra`);
+  assert.match(contrato.text, /Pedro Vendedor/);
+  assert.match(contrato.text, /veintiún mil 00\/100\) dólares estadounidenses/);
+  assert.match(contrato.text, /1234ABC/);
+  // Venta sin registrar: no se puede imprimir el contrato de venta
+  assert.strictEqual((await agent.get(`/admin/autos/${id}/imprimir/contrato-venta`)).status, 302);
+  await agent.post(`/admin/autos/${id}/vender`).type('form').send({ _csrf: t, venta_fecha: '2026-04-20', venta_precio: '24000', venta_moneda: 'USD', comprador_nombre: 'Rita Compradora', comprador_ci: '999888' }).expect(302);
+  const recibo = await agent.get(`/admin/autos/${id}/imprimir/recibo-venta`);
+  assert.strictEqual(recibo.status, 200);
+  assert.match(recibo.text, /Rita Compradora/);
+  assert.match(recibo.text, /veinticuatro mil/);
+  assert.strictEqual((await agent.get(`/admin/autos/${id}/imprimir/otro`)).status, 404);
+  assert.strictEqual((await request(app).get(`/admin/autos/${id}/hoja`)).status, 302);
+
+  const img = await sharp({ create: { width: 900, height: 600, channels: 3, background: '#fff' } }).jpeg().toBuffer();
+  await agent.post(`/admin/autos/${id}/archivos`).field('_csrf', t).field('descripcion', 'RUAT').attach('archivos', img, { filename: 'ruat.jpg', contentType: 'image/jpeg' }).expect(302);
+  const doc = db.prepare('SELECT * FROM auto_documentos WHERE auto_id = ?').get(id);
+  assert.strictEqual(doc.descripcion, 'RUAT');
+  assert.strictEqual((await agent.get(`/admin/autos/${id}/archivos/${doc.archivo}`)).status, 200);
+  assert.strictEqual((await request(app).get(`/admin/autos/${id}/archivos/${doc.archivo}`)).status, 302);
+  assert.strictEqual((await request(app).get(`/fotos/${doc.archivo}`)).status, 404);
+  // No se puede pedir el documento a través de otro auto
+  assert.strictEqual((await agent.get(`/admin/autos/1/archivos/${doc.archivo}`)).status, 404);
+});

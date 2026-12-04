@@ -1,0 +1,43 @@
+<%- include('../partials/imprimir-head') %>
+<%
+const linea = (v, largo = 30) => v ? v : '_'.repeat(largo);
+const MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const fechaLarga = (f) => { if (!f) return '____ de __________ de ______'; const [y, m, d] = f.split('-').map(Number); return `${d} de ${MESES[m - 1]} de ${y}`; };
+const vehiculo = [cat.TIPOS[auto.tipo], auto.marca, auto.modelo].filter(Boolean).join(' ');
+const conLetras = $.montoEnLetras(precio, moneda);
+%>
+<div class="nota no-imprimir">
+  <b>Modelo de referencia.</b> Puedes corregir cualquier texto haciendo clic sobre él antes de imprimir. Revísalo con un abogado o notario antes de usarlo. Para la transferencia, las firmas se reconocen ante Notario de Fe Pública.
+  <% if (faltaTitular) { %><br>⚠️ Falta tu nombre y CI como titular del negocio: complétalos en <a href="/admin/configuracion">Configuración</a>.<% } %>
+</div>
+<main class="hoja documento" contenteditable="true" spellcheck="false">
+<% if (esContrato) { %>
+  <h1>DOCUMENTO PRIVADO DE COMPRAVENTA DE VEHÍCULO</h1>
+  <p>Conste por el presente documento privado de compraventa de vehículo, que con el solo reconocimiento de firmas y rúbricas surtirá efectos de instrumento público, al tenor de las siguientes cláusulas:</p>
+  <p><b>PRIMERA (DE LAS PARTES).–</b> Intervienen en la celebración del presente contrato: 1) <b><%= linea(vendedor.nombre) %></b>, con Cédula de Identidad N° <%= linea(vendedor.ci, 14) %>, mayor de edad y hábil por derecho, en adelante denominado <b>EL VENDEDOR</b>; y 2) <b><%= linea(comprador.nombre) %></b>, con Cédula de Identidad N° <%= linea(comprador.ci, 14) %>, mayor de edad y hábil por derecho, en adelante denominado <b>EL COMPRADOR</b>.</p>
+  <p><b>SEGUNDA (DEL OBJETO).–</b> EL VENDEDOR declara ser legítimo propietario del vehículo con las siguientes características: clase <%= linea(cat.TIPOS[auto.tipo], 14) %>, marca <%= linea(auto.marca, 14) %>, modelo/tipo <%= linea(auto.modelo, 14) %>, año <%= linea(auto.anio, 6) %>, color <%= linea(auto.color, 12) %>, placa N° <%= linea(auto.placa, 10) %>, chasis N° <%= linea(auto.chasis, 20) %>, motor <%= linea(auto.cilindrada, 10) %>, registrado en el Registro Único para la Administración Tributaria Municipal (RUAT).</p>
+  <p><b>TERCERA (DEL PRECIO Y FORMA DE PAGO).–</b> Por el presente documento EL VENDEDOR da en venta real y enajenación perpetua el vehículo descrito en la cláusula segunda a favor de EL COMPRADOR, por el precio libremente convenido de <b><%= conLetras %></b>, monto que es pagado <b>al contado</b> en este acto, a entera satisfacción de EL VENDEDOR, sirviendo el presente documento como suficiente recibo y descargo.</p>
+  <p><b>CUARTA (DEL SANEAMIENTO).–</b> EL VENDEDOR garantiza que el vehículo objeto de la presente venta se encuentra libre de todo gravamen, prenda, embargo, deudas tributarias, multas, infracciones y de cualquier denuncia de robo o hurto, obligándose al saneamiento de ley por evicción y vicios ocultos.</p>
+  <p><b>QUINTA (DEL ESTADO DEL VEHÍCULO).–</b> EL COMPRADOR declara haber revisado el vehículo y lo recibe en el estado mecánico y de carrocería en que se encuentra, a su entera conformidad.</p>
+  <p><b>SEXTA (DE LA TRANSFERENCIA).–</b> Las partes se comprometen a efectuar los trámites de transferencia de propiedad ante las instancias correspondientes. Los gastos que demande la transferencia correrán por cuenta de <%= linea('', 20) %>.</p>
+  <p><b>SÉPTIMA (DE LA CONFORMIDAD).–</b> Ambas partes declaran su plena conformidad con todas y cada una de las cláusulas del presente documento, firmando en la ciudad de <%= s.ciudad || '__________' %>, a los <%= fechaLarga(fecha) %>.</p>
+  <div class="firmas">
+    <div><span></span><b><%= linea(vendedor.nombre, 25) %></b>C.I. <%= linea(vendedor.ci, 12) %><br>EL VENDEDOR</div>
+    <div><span></span><b><%= linea(comprador.nombre, 25) %></b>C.I. <%= linea(comprador.ci, 12) %><br>EL COMPRADOR</div>
+  </div>
+<% } else { %>
+  <div class="recibo-cabecera">
+    <div><strong><%= s.marca_nombre %></strong><br><small><%= s.direccion %><%= s.whatsapp ? ' · WhatsApp ' + s.whatsapp : '' %></small></div>
+    <div class="recibo-num">RECIBO<br><b>N° <%= auto.codigo %>-<%= esVenta ? 'V' : 'C' %></b></div>
+  </div>
+  <p class="recibo-monto"><%= $.monto(precio, moneda) %></p>
+  <p>Recibí de <b><%= linea(comprador.nombre) %></b>, con C.I. N° <%= linea(comprador.ci, 14) %>, la suma de <b><%= conLetras %></b>, pagados <b>al contado</b>, por concepto de la <%= esVenta ? 'venta' : 'compra' %> del vehículo <%= vehiculo %> <%= auto.anio || '' %>, color <%= linea(auto.color, 10) %>, placa N° <%= linea(auto.placa, 10) %>, chasis N° <%= linea(auto.chasis, 18) %>.</p>
+  <p><%= s.ciudad || '__________' %>, <%= fechaLarga(fecha) %>.</p>
+  <div class="firmas una">
+    <div><span></span><b><%= linea(vendedor.nombre, 25) %></b>C.I. <%= linea(vendedor.ci, 12) %><br>RECIBÍ CONFORME</div>
+  </div>
+<% } %>
+</main>
+<script src="/static/js/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,31 @@
+<%- include('../partials/admin-header') %>
+<div class="cabecera">
+  <div>
+    <p class="codigo">Esperando desde <%= c.created_at.slice(0, 10) %> · <%= cat.ESTADOS_COMPRADOR[c.estado] %><%= c.canal ? ' · llegó por ' + cat.CANALES[c.canal] : '' %></p>
+    <h1><%= c.nombre %></h1>
+    <p class="pide">Busca: <%- include('../partials/pide', { c }) %></p>
+  </div>
+  <% if (wa(c.telefono)) { %><a class="btn btn-wa" target="_blank" rel="noopener" href="<%= wa(c.telefono, `Hola ${c.nombre}, le escribimos de ${s.marca_nombre}.`) %>">WhatsApp</a><% } %>
+</div>
+<div class="dos-col">
+  <section class="panel">
+    <h2>Autos que le sirven</h2>
+    <% if (!autos.length) { %><p class="ayuda">Todavía no tienes publicado un auto así. Cuando lo publiques, aparecerá aquí.</p><% } %>
+    <% for (const a of autos) { const url = `${base}/auto/${a.codigo}`; %>
+      <div class="coincide">
+        <div><a href="/admin/autos/<%= a.id %>"><b><%= a.marca %> <%= a.modelo %> <%= a.anio || '' %></b></a><small><%= a.codigo %> · <%= $.usd(a.precio_publicado) %></small></div>
+        <% if (wa(c.telefono)) { %><a class="btn btn-wa" target="_blank" rel="noopener" href="<%= wa(c.telefono, `Hola ${c.nombre}, le escribimos de ${s.marca_nombre}. Nos pidió avisarle: llegó un ${a.marca} ${a.modelo} ${a.anio || ''} a ${$.usd(a.precio_publicado)} al contado. Fotos aquí: ${url}`) %>">Avisarle</a><% } %>
+      </div>
+    <% } %>
+  </section>
+  <section class="panel">
+    <h2>Editar</h2>
+    <form class="formulario" method="post" action="/admin/compradores/<%= c.id %>">
+      <input type="hidden" name="_csrf" value="<%= csrf() %>">
+      <label>Estado<select name="estado"><% for (const [k, t] of Object.entries(cat.ESTADOS_COMPRADOR)) { %><option value="<%= k %>" <%= c.estado === k ? 'selected' : '' %>><%= t %></option><% } %></select></label>
+      <%- include('comprador-campos', { c }) %>
+      <button class="btn">Guardar</button>
+    </form>
+  </section>
+</div>
+<%- include('../partials/admin-footer') %>

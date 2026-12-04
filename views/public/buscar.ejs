@@ -1,0 +1,33 @@
+<%- include('../partials/pub-header') %>
+<section class="contenedor angosto">
+  <h1>¿No encontraste el auto que buscas?</h1>
+  <p class="intro">Dinos qué auto quieres y cuánto puedes pagar. <strong>Te avisamos por WhatsApp</strong> apenas llegue uno así.</p>
+  <% if (error) { %><div class="aviso aviso-error"><%= error %></div><% } %>
+  <form class="formulario tarjeta-form" method="post" action="/buscar">
+    <input type="hidden" name="_csrf" value="<%= csrf() %>">
+    <div class="trampa" aria-hidden="true"><label>Sitio web <input name="sitio_web" tabindex="-1" autocomplete="off"></label></div>
+    <div class="fila">
+      <label>Nombre *<input name="nombre" required maxlength="80" value="<%= datos.nombre || '' %>" autocomplete="name"></label>
+      <label>Celular / WhatsApp *<input name="telefono" required maxlength="20" inputmode="tel" value="<%= datos.telefono || '' %>" autocomplete="tel"></label>
+    </div>
+    <div class="fila">
+      <label>Marca<input name="marca" maxlength="40" value="<%= datos.marca || '' %>" placeholder="Ej. Toyota (o déjalo vacío)"></label>
+      <label>Modelo<input name="modelo" maxlength="40" value="<%= datos.modelo || '' %>" placeholder="Ej. Noah"></label>
+    </div>
+    <div class="fila">
+      <label>Tipo<select name="tipo"><option value="">Cualquiera</option><% for (const [k, v] of Object.entries(cat.TIPOS)) { %><option value="<%= k %>" <%= datos.tipo === k ? 'selected' : '' %>><%= v %></option><% } %></select></label>
+      <label>Combustible<select name="combustible"><option value="">Cualquiera</option><% for (const [k, v] of Object.entries(cat.COMBUSTIBLES)) { %><option value="<%= k %>" <%= datos.combustible === k ? 'selected' : '' %>><%= v %></option><% } %></select></label>
+    </div>
+    <div class="fila">
+      <label>Desde el año<input name="anio_min" type="number" min="1970" max="2035" value="<%= datos.anio_min || '' %>"></label>
+      <label>Hasta cuánto puedes pagar ($us)<input name="precio_max" inputmode="numeric" value="<%= datos.precio_max || '' %>"></label>
+    </div>
+    <label>Comentarios<textarea name="notas" rows="2" maxlength="500" placeholder="Ej. Que sea para trabajo, con GNV…"><%= datos.notas || '' %></textarea></label>
+    <label>¿Cómo nos conociste?
+      <select name="canal"><option value="">Elegir…</option><% for (const [k, v] of Object.entries(cat.CANALES)) { %><option value="<%= k %>" <%= datos.canal === k ? 'selected' : '' %>><%= v %></option><% } %></select>
+    </label>
+    <button class="btn btn-grande btn-acento">Avísenme</button>
+    <p class="ayuda">Usamos tus datos solo para avisarte de autos que te sirvan.</p>
+  </form>
+</section>
+<%- include('../partials/pub-footer') %>

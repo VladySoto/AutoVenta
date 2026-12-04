@@ -1,0 +1,1 @@
+<%= [c.marca, c.modelo].filter(Boolean).join(' ') || 'Cualquier marca' %><%= c.tipo ? ' · ' + cat.TIPOS[c.tipo] : '' %><%= c.combustible ? ' · ' + cat.COMBUSTIBLES[c.combustible] : '' %><%= c.anio_min ? ' · desde ' + c.anio_min : '' %><%= c.precio_max ? ' · hasta ' + $.usd(c.precio_max) : '' %>

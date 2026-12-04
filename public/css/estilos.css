@@ -262,3 +262,12 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--acento); ou
   .kpi strong { font-size: 1.25rem; }
   .wa-flotante { width: 52px; height: 52px; }
 }
+
+/* Compradores, documentos, hoja */
+.centrar { justify-content: center; }
+.buscas { text-align: center; margin: -1rem 0 2.5rem; font-weight: 600; }
+.coincide { background: #ecfdf3; border: 1px solid #abefc6; border-radius: 10px; padding: .7rem .9rem; margin-bottom: .6rem; display: flex; justify-content: space-between; align-items: center; gap: .8rem; flex-wrap: wrap; }
+.coincide small { color: var(--suave); display: block; }
+.pide { color: var(--suave); font-size: .88rem; }
+.acciones-imprimir { display: flex; flex-wrap: wrap; gap: .5rem; }
+.destacado-panel { border: 2px solid #abefc6; }

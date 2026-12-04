@@ -139,7 +139,32 @@ CREATE TABLE IF NOT EXISTS precios_ref (
   notas TEXT
 );
 
+CREATE TABLE IF NOT EXISTS compradores (
+  id INTEGER PRIMARY KEY,
+  nombre TEXT NOT NULL,
+  telefono TEXT NOT NULL,
+  marca TEXT,
+  modelo TEXT,
+  tipo TEXT,
+  combustible TEXT,
+  anio_min INTEGER,
+  precio_max REAL,
+  notas TEXT,
+  canal TEXT,
+  estado TEXT NOT NULL DEFAULT 'activo',
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS auto_documentos (
+  id INTEGER PRIMARY KEY,
+  auto_id INTEGER NOT NULL REFERENCES autos(id) ON DELETE CASCADE,
+  archivo TEXT NOT NULL,
+  descripcion TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
 CREATE INDEX IF NOT EXISTS idx_autos_estado ON autos(estado);
+CREATE INDEX IF NOT EXISTS idx_compradores_estado ON compradores(estado);
 CREATE INDEX IF NOT EXISTS idx_fotos_auto ON fotos(auto_id, orden);
 CREATE INDEX IF NOT EXISTS idx_gastos_auto ON gastos(auto_id);
 CREATE INDEX IF NOT EXISTS idx_solicitudes_estado ON solicitudes(estado);
@@ -156,13 +181,24 @@ const DEFAULT_SETTINGS = {
   facebook_url: '',
   tiktok_url: '',
   dias_alerta: '45',
+  titular_nombre: '',
+  titular_ci: '',
+  ciudad: 'El Alto',
 };
+
+// Columnas agregadas después de la primera versión (bases de datos ya existentes).
+function migrar(db) {
+  const columnas = (tabla) => db.prepare(`PRAGMA table_info(${tabla})`).all().map((c) => c.name);
+  const autos = columnas('autos');
+  if (!autos.includes('visitas')) db.exec('ALTER TABLE autos ADD COLUMN visitas INTEGER NOT NULL DEFAULT 0');
+}
 
 function openDb(file) {
   const db = new Database(file);
   db.pragma('journal_mode = WAL');
   db.pragma('foreign_keys = ON');
   db.exec(SCHEMA);
+  migrar(db);
   const insert = db.prepare('INSERT OR IGNORE INTO settings (key, value) VALUES (?, ?)');
   for (const [k, v] of Object.entries(DEFAULT_SETTINGS)) insert.run(k, v);
   return db;

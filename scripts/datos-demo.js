@@ -110,5 +110,14 @@ const GASTOS = [
   ];
   precios.forEach((p, k) => insPrecio.run(dias(k * 3), ...p.slice(0, 5), TC, p[5], p[6]));
 
+  const insComp = db.prepare('INSERT INTO compradores (nombre, telefono, marca, modelo, tipo, combustible, anio_min, precio_max, canal) VALUES (?,?,?,?,?,?,?,?,?)');
+  insComp.run('Luis Condori', '73334444', 'Toyota', 'Noah', null, null, 2007, 13000, 'feria');
+  insComp.run('Ana Flores', '75556666', null, null, 'vagoneta', null, 2010, 17000, 'web');
+  insComp.run('Jorge Apaza', '67778888', 'Toyota', 'Hilux', null, 'diesel', 2012, 25000, 'tiktok');
+  db.prepare("UPDATE autos SET visitas = CASE id WHEN 1 THEN 86 WHEN 2 THEN 54 WHEN 3 THEN 31 WHEN 4 THEN 112 ELSE 0 END").run();
+  db.prepare("UPDATE settings SET value = 'Juan Pérez Mamani' WHERE key = 'titular_nombre' AND value = ''").run();
+  db.prepare("UPDATE settings SET value = '1234567 LP' WHERE key = 'titular_ci' AND value = ''").run();
+  db.prepare("UPDATE autos SET comprador_nombre = 'Marco Ticona', comprador_ci = '7654321 LP', chasis = 'ZRE142-1234567' WHERE estado = 'vendido'").run();
+
   console.log('Datos de ejemplo cargados. Usuario: admin  Contraseña: admin12345');
 })();

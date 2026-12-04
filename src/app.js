@@ -9,13 +9,7 @@ const { openDb, getSettings } = require('./db');
 const dinero = require('./dinero');
 const catalogos = require('./catalogos');
 const { SqliteStore, tokenCsrf, verificarCsrf } = require('./seguridad');
-
-function enlaceWhatsapp(numero, texto) {
-  let n = String(numero || '').replace(/\D/g, '');
-  if (!n) return null;
-  if (n.length === 8) n = '591' + n; // número boliviano sin código de país
-  return `https://wa.me/${n}${texto ? '?text=' + encodeURIComponent(texto) : ''}`;
-}
+const { enlaceWhatsapp } = require('./whatsapp');
 
 function createApp(opciones = {}) {
   const dataDir = opciones.dataDir || path.join(__dirname, '..', 'data');
@@ -24,6 +18,7 @@ function createApp(opciones = {}) {
   const dirs = {
     autos: path.join(dataDir, 'uploads', 'autos'),
     solicitudes: path.join(dataDir, 'uploads', 'solicitudes'),
+    documentos: path.join(dataDir, 'uploads', 'documentos'),
   };
 
   const app = express();

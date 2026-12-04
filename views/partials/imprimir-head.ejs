@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title><%= titulo %> | <%= s.marca_nombre %></title>
+  <link rel="stylesheet" href="/static/css/imprimir.css">
+</head>
+<body>
+<div class="barra no-imprimir">
+  <a href="/admin/autos/<%= auto.id %>">← Volver al auto</a>
+  <button type="button" data-imprimir>🖨️ Imprimir / Guardar PDF</button>
+</div>

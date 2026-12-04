@@ -121,6 +121,11 @@
     setInterval(revisar, 60000);
   }
 
+  // Imprimir hojas, contratos y recibos
+  document.querySelectorAll('[data-imprimir]').forEach(function (b) {
+    b.addEventListener('click', function () { window.print(); });
+  });
+
   // Calculadora de oferta máxima
   document.querySelectorAll('[data-calculadora]').forEach(function (c) {
     const campo = function (n) { return c.querySelector('[data-c="' + n + '"]'); };

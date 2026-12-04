@@ -40,6 +40,27 @@
   </section>
 </div>
 
+<div class="dos-col">
+  <section class="panel">
+    <h2>🙋 Compradores a los que puedes avisar</h2>
+    <% if (!r.coincidencias.length) { %><p class="ayuda">Ningún comprador en espera tiene todavía un auto publicado que le sirva. <a href="/admin/compradores">Ver compradores</a></p><% } else { %>
+    <% for (const c of r.coincidencias) { %>
+      <div class="coincide"><div><a href="/admin/compradores/<%= c.id %>"><b><%= c.nombre %></b></a><small>Le sirven: <%= c.autos.map((a) => a.codigo + ' ' + a.marca + ' ' + a.modelo).join(', ') %></small></div><a class="btn btn-wa" href="/admin/compradores/<%= c.id %>">Avisarle</a></div>
+    <% } %>
+    <% } %>
+  </section>
+  <section class="panel">
+    <h2>👁 Autos más vistos en la web</h2>
+    <% if (!r.masVistos.length) { %><p class="ayuda">Todavía no hay autos publicados.</p><% } else { %>
+    <table class="tabla">
+      <thead><tr><th>Auto</th><th class="num">Visitas</th><th class="num">Días</th></tr></thead>
+      <tbody><% for (const a of r.masVistos) { %><tr><td><a href="/admin/autos/<%= a.id %>"><%= a.codigo %> <%= a.marca %> <%= a.modelo %></a></td><td class="num"><%= a.visitas || 0 %></td><td class="num"><%= a.dias %></td></tr><% } %></tbody>
+    </table>
+    <p class="ayuda">Muchas visitas pero no se vende: revisa el precio. Pocas visitas: publícalo más seguido o mejora las fotos.</p>
+    <% } %>
+  </section>
+</div>
+
 <section class="panel">
   <h2>📣 ¿Qué publicidad funciona?</h2>
   <p class="ayuda">Por dónde llegaron tus clientes. Anota siempre el canal al registrar compras, ventas y solicitudes.</p>

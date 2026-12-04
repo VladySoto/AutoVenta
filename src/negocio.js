@@ -163,7 +163,33 @@ function resumen(db, settings) {
     comprasPorCanal: contar(todos, 'compra_canal'),
     solicitudesPorCanal: contar(solicitudes, 'canal'),
     caja: caja(db),
+    coincidencias: db.prepare("SELECT * FROM compradores WHERE estado = 'activo'").all()
+      .map((c) => ({ ...c, autos: autosPara(db, c) })).filter((c) => c.autos.length),
+    masVistos: inventario.filter((a) => a.estado === 'venta' || a.estado === 'reservado')
+      .sort((a, b) => (b.visitas || 0) - (a.visitas || 0)).slice(0, 5),
   };
+}
+
+// ¿El auto le sirve a este comprador que está esperando?
+function autoSirveA(auto, c) {
+  const igual = (a, b) => String(a || '').trim().toLowerCase() === String(b || '').trim().toLowerCase();
+  const contiene = (a, b) => String(a || '').toLowerCase().includes(String(b || '').trim().toLowerCase());
+  if (c.marca && !igual(auto.marca, c.marca)) return false;
+  if (c.modelo && !contiene(auto.modelo, c.modelo)) return false;
+  if (c.tipo && auto.tipo !== c.tipo) return false;
+  if (c.combustible && auto.combustible !== c.combustible) return false;
+  if (c.anio_min && (!auto.anio || auto.anio < c.anio_min)) return false;
+  if (c.precio_max && (!auto.precio_publicado || auto.precio_publicado > c.precio_max)) return false;
+  return true;
+}
+
+function compradoresPara(db, auto) {
+  return db.prepare("SELECT * FROM compradores WHERE estado = 'activo' ORDER BY id").all().filter((c) => autoSirveA(auto, c));
+}
+
+function autosPara(db, comprador) {
+  const rows = db.prepare(`SELECT * FROM autos WHERE estado IN (${ESTADOS_PUBLICOS.map(() => '?').join(',')}) ORDER BY id DESC`).all(...ESTADOS_PUBLICOS);
+  return rows.filter((a) => autoSirveA(a, comprador));
 }
 
 // Precio máximo a pagar por un auto para lograr el margen deseado.
@@ -174,4 +200,5 @@ function precioMaximoCompra(precioVenta, gastosEstimados, margenDeseado) {
 module.exports = {
   hoy, diasEntre, papelesVerificados, enriquecerAuto, fotoPrincipal,
   listarAutosPublicos, marcasPublicas, caja, libroCaja, resumen, precioMaximoCompra,
+  autoSirveA, compradoresPara, autosPara,
 };

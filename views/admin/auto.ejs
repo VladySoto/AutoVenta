@@ -20,6 +20,7 @@ const textoPublicacion = lineas.join('\n');
   <div class="acciones">
     <a class="btn btn-borde" href="/admin/autos/<%= auto.id %>/editar">Editar datos</a>
     <% if (publicado) { %><a class="btn btn-borde" href="<%= urlPublica %>" target="_blank" rel="noopener">Ver en catálogo ↗</a><% } %>
+    <a class="btn btn-acento" href="/admin/autos/<%= auto.id %>/hoja" target="_blank">🖨️ Hoja con QR (feria)</a>
   </div>
 </div>
 
@@ -41,7 +42,7 @@ const textoPublicacion = lineas.join('\n');
   <% if (auto.estado === 'vendido') { %>
   <div class="kpi"><span>Ganancia real</span><strong class="<%= auto.gananciaUsd < 0 ? 'negativo' : 'positivo' %>"><%= $.usd(auto.gananciaUsd) %></strong><small>Vendido en <%= $.monto(auto.venta_precio, auto.venta_moneda) %> · <%= auto.dias %> días</small></div>
   <% } else { %>
-  <div class="kpi"><span>Ganancia si se vende al precio publicado</span><strong class="<%= (auto.gananciaEstimadaUsd || 0) < 0 ? 'negativo' : 'positivo' %>"><%= auto.precio_publicado ? $.usd(auto.gananciaEstimadaUsd) : '—' %></strong><small><%= auto.dias %> días en inventario</small></div>
+  <div class="kpi"><span>Ganancia si se vende al precio publicado</span><strong class="<%= (auto.gananciaEstimadaUsd || 0) < 0 ? 'negativo' : 'positivo' %>"><%= auto.precio_publicado ? $.usd(auto.gananciaEstimadaUsd) : '—' %></strong><small><%= auto.dias %> días en inventario · 👁 <%= auto.visitas || 0 %> visitas en la web</small></div>
   <% } %>
 </div>
 
@@ -106,9 +107,62 @@ const textoPublicacion = lineas.join('\n');
       </table>
       <% } %>
     </section>
+
+    <section class="panel" id="archivos">
+      <h2>🔒 Fotos de documentos</h2>
+      <p class="ayuda">RUAT, CI del vendedor, certificado de gravámenes, comprobantes… Solo se ven en el panel, nunca en el catálogo.</p>
+      <% if (archivos.length) { %>
+      <div class="fotos-admin">
+        <% for (const d of archivos) { %>
+        <figure>
+          <a href="/admin/autos/<%= auto.id %>/archivos/<%= d.archivo %>" target="_blank"><img src="/admin/autos/<%= auto.id %>/archivos/mini-<%= d.archivo %>" alt="<%= d.descripcion || 'Documento' %>" loading="lazy"></a>
+          <figcaption><span><%= d.descripcion || 'Documento' %></span>
+            <form method="post" action="/admin/autos/<%= auto.id %>/archivos/<%= d.id %>/eliminar" class="inline" data-confirmar="¿Eliminar este documento?"><input type="hidden" name="_csrf" value="<%= csrf() %>"><button class="link-btn peligro">Eliminar</button></form>
+          </figcaption>
+        </figure>
+        <% } %>
+      </div>
+      <% } %>
+      <form method="post" action="/admin/autos/<%= auto.id %>/archivos" enctype="multipart/form-data" class="formulario">
+        <input type="hidden" name="_csrf" value="<%= csrf() %>">
+        <div class="fila">
+          <label>Qué es<input name="descripcion" list="tipos-doc" placeholder="Ej. RUAT"></label>
+          <label>Foto(s)<input type="file" name="archivos" accept="image/*" multiple required data-max-archivos="10"></label>
+        </div>
+        <datalist id="tipos-doc"><option value="RUAT"><option value="CI del vendedor"><option value="CI del comprador"><option value="Certificado de gravámenes"><option value="Certificado Diprove / FELCC"><option value="Impuestos pagados"><option value="Contrato firmado"><option value="Recibo firmado"></datalist>
+        <button class="btn btn-borde" data-enviando="Subiendo…">Guardar documento</button>
+      </form>
+    </section>
+
+    <section class="panel">
+      <h2>🖨️ Contratos y recibos</h2>
+      <p class="ayuda">Se llenan solos con los datos del auto y de las personas. Puedes corregir el texto antes de imprimir.</p>
+      <div class="acciones-imprimir">
+        <a class="btn btn-borde" href="/admin/autos/<%= auto.id %>/imprimir/contrato-compra" target="_blank">Contrato de compra</a>
+        <a class="btn btn-borde" href="/admin/autos/<%= auto.id %>/imprimir/recibo-compra" target="_blank">Recibo de compra</a>
+        <% if (auto.estado === 'vendido') { %>
+        <a class="btn btn-borde" href="/admin/autos/<%= auto.id %>/imprimir/contrato-venta" target="_blank">Contrato de venta</a>
+        <a class="btn btn-borde" href="/admin/autos/<%= auto.id %>/imprimir/recibo-venta" target="_blank">Recibo de venta</a>
+        <% } %>
+      </div>
+      <% if (auto.estado !== 'vendido') { %><p class="ayuda">Los de venta aparecen cuando registras la venta (con nombre y CI del comprador).</p><% } %>
+    </section>
   </div>
 
   <div>
+    <% if (compradores.length) { %>
+    <section class="panel destacado-panel">
+      <h2>🙋 <%= compradores.length === 1 ? '1 comprador espera' : compradores.length + ' compradores esperan' %> un auto así</h2>
+      <% if (!publicado) { %><p class="ayuda">Publícalo ("A la venta") para mandarles el link con fotos.</p><% } %>
+      <% for (const c of compradores) { %>
+        <div class="coincide">
+          <div><a href="/admin/compradores/<%= c.id %>"><b><%= c.nombre %></b></a><small><%- include('../partials/pide', { c }) %></small></div>
+          <% if (publicado && wa(c.telefono)) { %><a class="btn btn-wa" target="_blank" rel="noopener" href="<%= wa(c.telefono, `Hola ${c.nombre}, le escribimos de ${s.marca_nombre}. Nos pidió avisarle: llegó un ${auto.marca} ${auto.modelo} ${auto.anio || ''} a ${$.usd(auto.precio_publicado)} al contado. Fotos aquí: ${urlPublica}`) %>">Avisarle</a><% } %>
+        </div>
+      <% } %>
+    </section>
+    <% } %>
+
     <section class="panel">
       <h2>📣 Texto para publicar</h2>
       <p class="ayuda">Cópialo para Marketplace, grupos, TikTok o estados de WhatsApp.</p>

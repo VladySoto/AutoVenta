@@ -10,6 +10,8 @@ El análisis del rubro está en [`docs/analisis-mercado.md`](docs/analisis-merca
 | Catálogo público | Panel: resumen |
 |---|---|
 | ![Catálogo](docs/capturas/catalogo.png) | ![Resumen](docs/capturas/panel-resumen.png) |
+| **Hoja con QR para la feria** | **Contrato para imprimir** |
+| ![Hoja feria](docs/capturas/hoja-feria.png) | ![Contrato](docs/capturas/contrato.png) |
 
 ## Qué hace
 
@@ -36,15 +38,20 @@ El análisis del rubro está en [`docs/analisis-mercado.md`](docs/analisis-merca
   - Cambiar el estado: en taller, en trámite, a la venta, reservado
   - Registrar la venta y ver la ganancia real
   - Botón para **copiar el texto listo para publicar**
+  - **Hoja con QR para la feria**: hoja A4 para el parabrisas con precio grande, sello de papeles y dos códigos QR (uno a las fotos y la ficha, otro a tu WhatsApp)
+  - **Contratos y recibos para imprimir**: documento privado de compraventa y recibo de pago, de compra y de venta. Se llenan solos, con el monto en letras, y se pueden corregir antes de imprimir
+  - **Fotos de documentos** (RUAT, CI, gravámenes, contrato firmado): se guardan solo en el panel
+  - **Contador de visitas** de cada auto en la web
   - **Imágenes listas para redes**: cuadrada (Marketplace, Facebook) y vertical (TikTok, estados de WhatsApp), con foto, precio, sello de papeles, marca y WhatsApp
 - **Aviso de solicitudes nuevas:** cuando alguien llena el formulario "Vende tu auto", aparece un aviso en el panel y un contador en el menú y en la pestaña del navegador. Se actualiza solo cada minuto.
 - **Solicitudes:**
   - La gente que quiere venderte su auto
   - Calculadora de "¿cuánto ofrecer como máximo?"
   - Botón "Lo compré" que pasa los datos al inventario
+- **Compradores en espera:** gente que busca un auto que todavía no tienes. Se anotan solos desde la web ("Avísenme cuando llegue") o los anotas tú. Cuando publicas un auto que les sirve, el sistema te lo muestra con un botón para avisarles por WhatsApp.
 - **Caja:** las compras, gastos y ventas de autos entran solas. Aquí anotas el capital inicial, el alquiler, la publicidad y los retiros.
 - **Precios del mercado:** anota los precios que ves en la feria y en Marketplace para armar tu propia tabla de precios.
-- **Configuración:** marca, WhatsApp, dirección, tipo de cambio y usuarios (socio o empleado).
+- **Configuración:** marca, WhatsApp, dirección, tipo de cambio, nombre y CI del titular (para los contratos) y usuarios (socio o empleado).
 
 Solo maneja **ventas al contado**: no tiene crédito, cuotas ni consignación.
 

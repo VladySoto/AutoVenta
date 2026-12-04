@@ -19,6 +19,12 @@
         <label>Tipo de cambio (Bs por $us)<input name="tipo_cambio" required inputmode="decimal" value="<%= s.tipo_cambio %>"></label>
         <label>Alerta de auto estancado (días)<input name="dias_alerta" type="number" min="1" value="<%= s.dias_alerta %>"></label>
       </div>
+      <h3>Datos para contratos y recibos</h3>
+      <div class="fila">
+        <label>Nombre del titular del negocio<input name="titular_nombre" value="<%= s.titular_nombre %>" placeholder="Nombre completo"></label>
+        <label>CI del titular<input name="titular_ci" value="<%= s.titular_ci %>"></label>
+      </div>
+      <label>Ciudad (para fechar documentos)<input name="ciudad" value="<%= s.ciudad %>"></label>
       <p class="ayuda">El tipo de cambio se usa para mostrar precios en Bs y como valor inicial al registrar compras, gastos y ventas.</p>
       <button class="btn">Guardar</button>
     </form>

@@ -1,0 +1,9 @@
+<%- include('../partials/admin-header') %>
+<div class="cabecera"><h1>Anotar comprador</h1><a class="btn btn-borde" href="/admin/compradores">Cancelar</a></div>
+<% if (error) { %><div class="aviso aviso-error"><%= error %></div><% } %>
+<form class="formulario panel angosto-izq" method="post" action="/admin/compradores/nuevo">
+  <input type="hidden" name="_csrf" value="<%= csrf() %>">
+  <%- include('comprador-campos', { c }) %>
+  <button class="btn btn-grande">Guardar</button>
+</form>
+<%- include('../partials/admin-footer') %>

@@ -1,0 +1,27 @@
+<%- include('../partials/imprimir-head') %>
+<% if (auto.estado !== 'venta' && auto.estado !== 'reservado') { %>
+<p class="nota no-imprimir">⚠️ Este auto no está "A la venta": el QR de la ficha no abrirá hasta que lo publiques.</p>
+<% } %>
+<main class="hoja hoja-auto">
+  <header class="ha-cabecera">
+    <strong><%= s.marca_nombre %></strong>
+    <span><%= s.marca_eslogan %></span>
+  </header>
+  <p class="ha-sevende">SE VENDE</p>
+  <h1><%= auto.marca %> <%= auto.modelo %> <%= auto.anio || '' %></h1>
+  <p class="ha-precio"><%= auto.precio_publicado ? $.usd(auto.precio_publicado) : 'Consultar' %></p>
+  <p class="ha-bs"><%= auto.precio_publicado ? $.bob(auto.precio_publicado * s.tipo_cambio_num) + ' · ' : '' %>AL CONTADO</p>
+  <ul class="ha-datos">
+    <% for (const v of [auto.kilometraje != null ? $.formatoNumero(auto.kilometraje) + ' km' : null, cat.COMBUSTIBLES[auto.combustible], cat.TRANSMISIONES[auto.transmision], auto.cilindrada, auto.color].filter(Boolean)) { %><li><%= v %></li><% } %>
+  </ul>
+  <% if (auto.verificado) { %><p class="ha-sello">✔ PAPELES VERIFICADOS: RUAT · sin gravámenes · sin denuncia de robo · impuestos al día</p><% } %>
+  <div class="ha-qrs">
+    <figure><%- qrFicha %><figcaption>📷 Mira fotos y detalles</figcaption></figure>
+    <% if (qrWa) { %><figure><%- qrWa %><figcaption>💬 Escríbenos por WhatsApp</figcaption></figure><% } %>
+  </div>
+  <% if (s.whatsapp) { %><p class="ha-wa">WhatsApp <%= s.whatsapp %></p><% } %>
+  <footer class="ha-pie"><span><%= s.direccion %></span><span>Cód. <%= auto.codigo %></span></footer>
+</main>
+<script src="/static/js/app.js" defer></script>
+</body>
+</html>

@@ -46,7 +46,10 @@
     <div class="vacio">
       <h2>No encontramos autos con esos filtros</h2>
       <p>Escríbenos y te avisamos cuando llegue uno como el que buscas.</p>
-      <% if (wa(s.whatsapp)) { %><a class="btn btn-wa" href="<%= wa(s.whatsapp, 'Hola, estoy buscando un auto. ¿Me avisan cuando tengan uno?') %>" target="_blank" rel="noopener">Escribir por WhatsApp</a><% } %>
+      <div class="hero-acciones centrar">
+        <a class="btn btn-acento" href="/buscar<%= filtros.marca ? '?marca=' + encodeURIComponent(filtros.marca) : '' %>">Avísenme cuando llegue</a>
+        <% if (wa(s.whatsapp)) { %><a class="btn btn-wa" href="<%= wa(s.whatsapp, 'Hola, estoy buscando un auto. ¿Me avisan cuando tengan uno?') %>" target="_blank" rel="noopener">Escribir por WhatsApp</a><% } %>
+      </div>
     </div>
   <% } else { %>
   <p class="conteo"><%= autos.length %> auto<%= autos.length === 1 ? '' : 's' %> disponible<%= autos.length === 1 ? '' : 's' %></p>
@@ -69,6 +72,7 @@
     </article>
     <% } %>
   </div>
+  <p class="buscas">¿No está el auto que buscas? <a href="/buscar">Déjanos tus datos y te avisamos cuando llegue →</a></p>
   <% } %>
 </section>
 

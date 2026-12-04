@@ -9,6 +9,7 @@
       <a href="/admin" class="<%= ruta === '/admin' ? 'activo' : '' %>">Resumen</a>
       <a href="/admin/autos" class="<%= ruta.startsWith('/admin/autos') ? 'activo' : '' %>">Autos</a>
       <a href="/admin/solicitudes" class="<%= ruta.startsWith('/admin/solicitudes') ? 'activo' : '' %>">Solicitudes<span class="burbuja" data-aviso-burbuja <%= typeof avisos !== 'undefined' && avisos && avisos.nuevas ? '' : 'hidden' %>><%= typeof avisos !== 'undefined' && avisos ? avisos.nuevas : 0 %></span></a>
+      <a href="/admin/compradores" class="<%= ruta.startsWith('/admin/compradores') ? 'activo' : '' %>">Compradores</a>
       <a href="/admin/caja" class="<%= ruta.startsWith('/admin/caja') ? 'activo' : '' %>">Caja</a>
       <a href="/admin/precios" class="<%= ruta.startsWith('/admin/precios') ? 'activo' : '' %>">Precios mercado</a>
       <a href="/admin/configuracion" class="<%= ruta.startsWith('/admin/configuracion') ? 'activo' : '' %>">Configuración</a>

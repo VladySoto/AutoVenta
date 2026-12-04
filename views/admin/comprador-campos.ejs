@@ -1,0 +1,18 @@
+<div class="fila">
+  <label>Nombre *<input name="nombre" required value="<%= c.nombre || '' %>"></label>
+  <label>Celular *<input name="telefono" required value="<%= c.telefono || '' %>"></label>
+</div>
+<div class="fila">
+  <label>Marca<input name="marca" value="<%= c.marca || '' %>" placeholder="Vacío = cualquiera"></label>
+  <label>Modelo<input name="modelo" value="<%= c.modelo || '' %>"></label>
+</div>
+<div class="fila">
+  <label>Tipo<select name="tipo"><option value="">Cualquiera</option><% for (const [k, t] of Object.entries(cat.TIPOS)) { %><option value="<%= k %>" <%= c.tipo === k ? 'selected' : '' %>><%= t %></option><% } %></select></label>
+  <label>Combustible<select name="combustible"><option value="">Cualquiera</option><% for (const [k, t] of Object.entries(cat.COMBUSTIBLES)) { %><option value="<%= k %>" <%= c.combustible === k ? 'selected' : '' %>><%= t %></option><% } %></select></label>
+</div>
+<div class="fila">
+  <label>Desde el año<input name="anio_min" type="number" value="<%= c.anio_min || '' %>"></label>
+  <label>Paga hasta ($us)<input name="precio_max" inputmode="decimal" value="<%= c.precio_max || '' %>"></label>
+</div>
+<label>¿Cómo llegó?<select name="canal"><option value="">—</option><% for (const [k, t] of Object.entries(cat.CANALES)) { %><option value="<%= k %>" <%= c.canal === k ? 'selected' : '' %>><%= t %></option><% } %></select></label>
+<label>Notas<textarea name="notas" rows="2"><%= c.notas || '' %></textarea></label>

@@ -109,8 +109,14 @@ const DOCS_SELLO = ['doc_ruat', 'doc_gravamenes', 'doc_robo', 'doc_infracciones'
 
 const ESTADOS_PUBLICOS = ['venta', 'reservado'];
 
+const ESTADOS_COMPRADOR = {
+  activo: 'Esperando',
+  atendido: 'Ya compró',
+  cancelado: 'Ya no busca',
+};
+
 module.exports = {
   ESTADOS_AUTO, TIPOS, COMBUSTIBLES, TRANSMISIONES, CATEGORIAS_GASTO,
   CATEGORIAS_MOVIMIENTO, CANALES, ESTADOS_SOLICITUD, ESTADOS_AUTO_CLIENTE,
-  FUENTES_PRECIO, DOCUMENTOS, DOCS_SELLO, ESTADOS_PUBLICOS,
+  FUENTES_PRECIO, DOCUMENTOS, DOCS_SELLO, ESTADOS_PUBLICOS, ESTADOS_COMPRADOR,
 };

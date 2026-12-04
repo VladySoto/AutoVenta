@@ -3,7 +3,7 @@ const express = require('express');
 const { listarAutosPublicos, marcasPublicas, papelesVerificados } = require('../negocio');
 const { recibirFotos, guardarFotos } = require('../imagenes');
 const { verificarCsrf, limitador } = require('../seguridad');
-const { ESTADOS_PUBLICOS, CANALES, ESTADOS_AUTO_CLIENTE } = require('../catalogos');
+const { ESTADOS_PUBLICOS, CANALES, ESTADOS_AUTO_CLIENTE, TIPOS, COMBUSTIBLES } = require('../catalogos');
 
 const texto = (v, max = 200) => String(v ?? '').trim().slice(0, max);
 const entero = (v) => { const n = parseInt(String(v ?? '').replace(/\D/g, ''), 10); return Number.isFinite(n) ? n : null; };
@@ -32,6 +32,11 @@ module.exports = function rutasPublicas(db, dirs) {
   router.get('/auto/:codigo', (req, res, next) => {
     const auto = db.prepare('SELECT * FROM autos WHERE codigo = ?').get(texto(req.params.codigo, 20).toUpperCase());
     if (!auto || !ESTADOS_PUBLICOS.includes(auto.estado)) return next();
+    // Contar la visita (no cuenta al dueño ni a los robots que arman vistas previas de links)
+    const ua = req.get('user-agent') || '';
+    if (!req.session.userId && ua && !/bot|crawl|spider|preview|facebookexternalhit|whatsapp|telegram|slack|curl|wget/i.test(ua)) {
+      db.prepare('UPDATE autos SET visitas = visitas + 1 WHERE id = ?').run(auto.id);
+    }
     const fotos = db.prepare('SELECT archivo FROM fotos WHERE auto_id = ? ORDER BY orden, id').all(auto.id);
     const base = `${req.protocol}://${req.get('host')}`;
     res.render('public/auto', {
@@ -86,6 +91,36 @@ module.exports = function rutasPublicas(db, dirs) {
 
   router.get('/vender/gracias', (req, res) => {
     res.render('public/gracias', { titulo: '¡Recibimos tus datos!' });
+  });
+
+  // "Te avisamos cuando llegue el auto que buscas"
+  router.get('/buscar', (req, res) => {
+    res.render('public/buscar', { titulo: 'Te avisamos cuando llegue tu auto', datos: { marca: texto(req.query.marca, 40) }, error: null });
+  });
+
+  router.post('/buscar', (req, res) => {
+    const b = req.body;
+    if (b.sitio_web) return res.redirect('/buscar/gracias');
+    const datos = {
+      nombre: texto(b.nombre, 80), telefono: texto(b.telefono, 20), marca: texto(b.marca, 40) || null, modelo: texto(b.modelo, 40) || null,
+      tipo: TIPOS[b.tipo] ? b.tipo : null, combustible: COMBUSTIBLES[b.combustible] ? b.combustible : null,
+      anio_min: entero(b.anio_min), precio_max: entero(b.precio_max), notas: texto(b.notas, 500) || null,
+      canal: CANALES[b.canal] ? b.canal : 'web',
+    };
+    if (!datos.nombre || datos.telefono.replace(/\D/g, '').length < 7) {
+      return res.status(400).render('public/buscar', { titulo: 'Te avisamos cuando llegue tu auto', datos, error: 'Pon tu nombre y un número de celular válido.' });
+    }
+    if (limiteFormulario.excedido(req.ip)) {
+      return res.status(429).render('error', { titulo: 'Demasiados envíos', mensaje: 'Ya recibimos tus datos. Si necesitas algo más, escríbenos por WhatsApp.' });
+    }
+    limiteFormulario.registrar(req.ip);
+    db.prepare(`INSERT INTO compradores (nombre, telefono, marca, modelo, tipo, combustible, anio_min, precio_max, notas, canal)
+      VALUES (@nombre, @telefono, @marca, @modelo, @tipo, @combustible, @anio_min, @precio_max, @notas, @canal)`).run(datos);
+    res.redirect('/buscar/gracias');
+  });
+
+  router.get('/buscar/gracias', (req, res) => {
+    res.render('public/gracias', { titulo: '¡Listo!', mensajeGracias: 'Te escribiremos por WhatsApp apenas tengamos un auto como el que buscas.' });
   });
 
   router.get('/robots.txt', (req, res) => res.type('text').send('User-agent: *\nDisallow: /admin\n'));
