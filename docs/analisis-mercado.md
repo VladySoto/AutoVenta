@@ -25,9 +25,9 @@
 3. **Oferta y compra al contado:** pago rápido. A veces se cancela directamente la deuda del vendedor con el banco.
 4. **Reacondicionamiento:** chapería, pintura, mecánica, repuestos. *Aquí es donde más plata se pierde si no se controlan los gastos por auto* **(supuesto)**.
 5. **Trámites:** transferencia de propiedad, levantamiento de gravámenes, impuestos municipales.
-6. **Reventa:** en la feria 16 de Julio, en el local, en redes sociales. Pago al contado, a crédito directo (cuotas) o por consignación **(supuesto)**.
+6. **Reventa al contado:** en la feria 16 de Julio, en el local y en redes sociales.
 
-**Línea de ingreso:** margen entre precio de compra y precio de venta, menos gastos de reparación y trámites. Otras líneas posibles: comisión por consignación, intereses de crédito directo.
+**Modelo de este proyecto: solo compra y venta al contado.** La ganancia es: precio de venta − precio de compra − gastos de reparación − trámites. No hay crédito, cuotas ni consignación. Por eso lo más importante es **comprar bien, controlar los gastos y vender rápido** (cada día que el auto está parado es capital inmovilizado).
 
 ---
 
@@ -50,7 +50,7 @@
 | Los mensajes de WhatsApp se pierden | Registro de interesados (compradores y vendedores) con seguimiento |
 | Publicar el mismo auto en Facebook, TikTok y WhatsApp toma tiempo | Catálogo web público con link por auto, botón "Consultar por WhatsApp" y foto lista para compartir |
 | Desconfianza del comprador (autos robados, con deudas) | Checklist de documentos por auto y sello "papeles verificados" en el catálogo |
-| Ventas a crédito/cuotas anotadas en cuaderno | Plan de pagos con cuotas, saldos y atrasos |
+| No se sabe cuánto capital está "parado" en autos sin vender | Total invertido en inventario y días que lleva cada auto sin venderse |
 | Precios en Bs y US$ | Doble moneda con tipo de cambio configurable |
 | Formulario "vende tu auto" no existe | Formulario donde el dueño deja datos y fotos de su auto para recibir una oferta |
 
@@ -69,25 +69,37 @@
 - Gastos por auto y cálculo de margen.
 - Checklist de documentos (RUAT, gravámenes, infracciones, verificación de robo, transferencia).
 - Registro de interesados / prospectos.
-- Ventas a crédito con cuotas.
+- Caja: dinero que entra (ventas) y sale (compras, gastos), todo al contado.
 - Reporte mensual: autos comprados, vendidos, ganancia, días promedio en inventario.
 
-**C. Opcional / después**
-- Varios negocios en una misma plataforma (marketplace alteño), cada uno con su vitrina.
-- Generación automática de imagen para estados de WhatsApp/TikTok.
-- Contratos de compraventa en PDF.
+**C. Después (cuando el negocio crezca)**
+- Imagen automática de cada auto para estados de WhatsApp/TikTok.
+- Contrato de compraventa en PDF.
+- Calculadora de oferta: precio máximo a pagar según el precio de venta esperado y los gastos estimados.
 
 ### Recomendación
-Empezar con un **MVP** de **A + B (inventario, gastos, catálogo con WhatsApp)**. Es lo que más valor da con menos esfuerzo, y sirve para mostrárselo a negocios como Pasión por los Autos o Loco por los Autos y validar si lo usarían.
+Empezar con un **MVP** para un solo negocio (tu marca): **inventario, gastos por auto, caja y catálogo web con WhatsApp**.
 
 ---
 
-## 6. Preguntas para validar con los negocios (antes de programar)
+## 6. Tu marca propia: cómo diferenciarte
 
-1. ¿Cuántos autos compran y venden al mes?
-2. ¿Venden a crédito directo? ¿Cómo controlan las cuotas?
-3. ¿Dónde venden más: feria, local, Facebook, TikTok?
-4. ¿Quién del negocio usaría el sistema? ¿Desde celular o computadora?
-5. ¿Qué papeles revisan antes de comprar un auto?
-6. ¿Trabajan con consignación (vender el auto de otro por comisión)?
-7. ¿Pagarían una mensualidad? ¿Cuánto?
+El sistema es para **un solo negocio: tu propia empresa**. Frente a los negocios que ya existen (que trabajan con radio, feria y WhatsApp), puedes destacar con:
+
+1. **Confianza:** sello "papeles verificados" en cada auto (RUAT, sin gravámenes, sin denuncia de robo). Es el mayor miedo del comprador.
+2. **Rapidez y transparencia al comprar:** "Te pagamos al contado hoy" + formulario web donde el dueño manda fotos y recibe una oferta.
+3. **Presencia digital profesional:** catálogo web propio con link para cada auto, en lugar de solo fotos sueltas en Facebook.
+4. **Precios claros en Bs y US$.**
+
+**Sobre el nombre:** "AutoVenta" funciona como nombre de trabajo. Antes de elegir el definitivo, revisa que no esté ya usado en Facebook/TikTok en La Paz y El Alto y regístralo en SENAPI (Servicio Nacional de Propiedad Intelectual). Necesitarás también un nombre corto para el dominio web y las redes.
+
+---
+
+## 7. Preguntas para definir el sistema
+
+1. ¿Cuántos autos piensas comprar y vender al mes al inicio?
+2. ¿Dónde venderás más: local propio, feria 16 de Julio, Facebook, TikTok?
+3. ¿Quién usará el sistema: solo tú o también un socio o empleado? ¿Desde celular o computadora?
+4. ¿Qué papeles vas a revisar antes de comprar un auto?
+5. ¿Comprarás también autos chocados para reparar, o solo autos en buen estado?
+6. ¿Ya tienes nombre, logo y colores para la marca?
