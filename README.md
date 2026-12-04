@@ -75,7 +75,9 @@ npm run crear-usuario -- tu_usuario tu_contraseña
 
 ## Ponerlo en internet
 
-👉 **Guía paso a paso: [`docs/publicar-en-internet.md`](docs/publicar-en-internet.md)** (Railway con Docker, volumen persistente, dominio propio y respaldos).
+👉 **Gratis:** [`docs/publicar-gratis-oracle.md`](docs/publicar-gratis-oracle.md). Servidor Oracle Cloud Always Free con un solo comando de instalación (`scripts/instalar-servidor.sh`), HTTPS y copias de seguridad diarias.
+
+👉 **De pago, más simple:** [`docs/publicar-en-internet.md`](docs/publicar-en-internet.md). Railway con Docker, alrededor de US$5 al mes.
 
 Necesitas un servicio que ejecute Node.js y que tenga **disco persistente**, porque la base de datos (SQLite) y las fotos se guardan en la carpeta `DATA_DIR`. Sirven, por ejemplo, un VPS o un servicio con volúmenes (Railway, Fly.io, etc.).
 
