@@ -1,0 +1,30 @@
+<%- include('../partials/admin-header') %>
+<div class="cabecera">
+  <h1>Solicitudes de venta</h1>
+  <a class="btn" href="/admin/solicitudes/nueva">+ Anotar solicitud</a>
+</div>
+<p class="ayuda">Personas que quieren vender su auto (llegan del formulario web o las anotas tú cuando llaman o escriben).</p>
+<nav class="chips">
+  <a class="chip <%= !estado ? 'chip-activo' : '' %>" href="/admin/solicitudes">Pendientes</a>
+  <% for (const [k, t] of Object.entries(cat.ESTADOS_SOLICITUD)) { %><a class="chip <%= estado === k ? 'chip-activo' : '' %>" href="/admin/solicitudes?estado=<%= k %>"><%= t %></a><% } %>
+</nav>
+<% if (!solicitudes.length) { %>
+  <div class="vacio"><p>No hay solicitudes aquí.</p></div>
+<% } else { %>
+<table class="tabla tabla-responsiva">
+  <thead><tr><th>Fecha</th><th>Persona</th><th>Auto</th><th>Pide</th><th>Canal</th><th>Estado</th></tr></thead>
+  <tbody>
+  <% for (const x of solicitudes) { %>
+    <tr>
+      <td data-t="Fecha"><%= x.created_at.slice(0, 10) %></td>
+      <td data-t="Persona"><a href="/admin/solicitudes/<%= x.id %>"><%= x.nombre %></a><br><small><%= x.telefono %></small></td>
+      <td data-t="Auto"><%= [x.marca, x.modelo, x.anio].filter(Boolean).join(' ') || '—' %><br><small><%= cat.ESTADOS_AUTO_CLIENTE[x.estado_auto] || '' %></small></td>
+      <td data-t="Pide"><%= x.precio_esperado ? $.usd(x.precio_esperado) : '—' %></td>
+      <td data-t="Canal"><%= cat.CANALES[x.canal] || '—' %></td>
+      <td data-t="Estado"><span class="estado estado-sol-<%= x.estado %>"><%= cat.ESTADOS_SOLICITUD[x.estado] %></span></td>
+    </tr>
+  <% } %>
+  </tbody>
+</table>
+<% } %>
+<%- include('../partials/admin-footer') %>

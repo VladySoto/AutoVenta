@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= titulo ? titulo + ' | ' + s.marca_nombre : s.marca_nombre + ' – ' + s.marca_eslogan %></title>
+  <meta name="description" content="<%= typeof descripcion !== 'undefined' && descripcion ? descripcion : s.marca_eslogan + '. Compra y venta de autos al contado en ' + s.direccion %>">
+  <% if (typeof og !== 'undefined' && og) { %>
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="<%= og.titulo %>">
+  <meta property="og:description" content="<%= og.descripcion %>">
+  <meta property="og:url" content="<%= og.url %>">
+  <% if (og.imagen) { %><meta property="og:image" content="<%= og.imagen %>"><% } %>
+  <% } %>
+  <% if (typeof privado !== 'undefined' && privado) { %><meta name="robots" content="noindex, nofollow"><% } %>
+  <link rel="stylesheet" href="/static/css/estilos.css">
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+</head>

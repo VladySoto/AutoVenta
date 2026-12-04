@@ -1,0 +1,208 @@
+<%- include('../partials/admin-header') %>
+<%
+const publicado = auto.estado === 'venta' || auto.estado === 'reservado';
+const lineas = [
+  `🚗 ${auto.marca} ${auto.modelo} ${auto.anio || ''}${auto.color ? ' – ' + auto.color : ''}`.trim(),
+  auto.verificado ? '✅ Papeles en regla (RUAT, sin gravámenes, sin denuncias)' : null,
+  [auto.combustible ? '⛽ ' + cat.COMBUSTIBLES[auto.combustible] : null, s.direccion ? '📍 ' + s.direccion : null].filter(Boolean).join(' | ') || null,
+  [auto.kilometraje != null ? '🛣️ ' + $.formatoNumero(auto.kilometraje) + ' km' : null, auto.transmision ? '⚙️ ' + cat.TRANSMISIONES[auto.transmision] : null].filter(Boolean).join(' | ') || null,
+  auto.precio_publicado ? `💵 Precio al contado: ${$.usd(auto.precio_publicado)} (${$.bob(auto.precio_publicado * s.tipo_cambio_num)})` : null,
+  s.whatsapp ? '📲 WhatsApp: ' + s.whatsapp : null,
+  publicado ? '🔗 Fotos y detalles: ' + urlPublica : null,
+].filter(Boolean);
+const textoPublicacion = lineas.join('\n');
+%>
+<div class="cabecera">
+  <div>
+    <p class="codigo"><%= auto.codigo %> · <span class="estado estado-<%= auto.estado %>"><%= cat.ESTADOS_AUTO[auto.estado] %></span> <%= auto.verificado ? '· ✔ Papeles verificados' : '' %></p>
+    <h1><%= auto.marca %> <%= auto.modelo %> <%= auto.anio || '' %></h1>
+  </div>
+  <div class="acciones">
+    <a class="btn btn-borde" href="/admin/autos/<%= auto.id %>/editar">Editar datos</a>
+    <% if (publicado) { %><a class="btn btn-borde" href="<%= urlPublica %>" target="_blank" rel="noopener">Ver en catálogo ↗</a><% } %>
+  </div>
+</div>
+
+<% if (auto.estado !== 'vendido') { %>
+<form class="cambio-estado" method="post" action="/admin/autos/<%= auto.id %>/estado">
+  <input type="hidden" name="_csrf" value="<%= csrf() %>">
+  <span>Cambiar estado:</span>
+  <% for (const [k, t] of Object.entries(cat.ESTADOS_AUTO)) { if (k === 'vendido') continue; %>
+    <button name="estado" value="<%= k %>" class="chip <%= auto.estado === k ? 'chip-activo' : '' %>" <%= auto.estado === k ? 'disabled' : '' %>><%= t %></button>
+  <% } %>
+  <a class="chip chip-vender" href="#venta">Registrar venta</a>
+</form>
+<% } %>
+
+<div class="kpis">
+  <div class="kpi"><span>Compra</span><strong><%= $.monto(auto.compra_precio, auto.compra_moneda) %></strong><small><%= auto.compra_fecha %><%= auto.compra_moneda === 'BOB' ? ' · ' + $.usd(auto.compraUsd) : '' %></small></div>
+  <div class="kpi"><span>Gastos</span><strong><%= $.usd(auto.gastosUsd) %></strong><small><%= gastos.length %> registro(s)</small></div>
+  <div class="kpi"><span>Costo total</span><strong><%= $.usd(auto.costoUsd) %></strong><small><%= $.bob(auto.costoUsd * s.tipo_cambio_num) %></small></div>
+  <% if (auto.estado === 'vendido') { %>
+  <div class="kpi"><span>Ganancia real</span><strong class="<%= auto.gananciaUsd < 0 ? 'negativo' : 'positivo' %>"><%= $.usd(auto.gananciaUsd) %></strong><small>Vendido en <%= $.monto(auto.venta_precio, auto.venta_moneda) %> · <%= auto.dias %> días</small></div>
+  <% } else { %>
+  <div class="kpi"><span>Ganancia si se vende al precio publicado</span><strong class="<%= (auto.gananciaEstimadaUsd || 0) < 0 ? 'negativo' : 'positivo' %>"><%= auto.precio_publicado ? $.usd(auto.gananciaEstimadaUsd) : '—' %></strong><small><%= auto.dias %> días en inventario</small></div>
+  <% } %>
+</div>
+
+<div class="dos-col">
+  <div>
+    <section class="panel" id="fotos">
+      <h2>Fotos (<%= fotos.length %>/<%= maxFotos %>)</h2>
+      <% if (fotos.length) { %>
+      <div class="fotos-admin">
+        <% fotos.forEach((f, i) => { %>
+        <figure>
+          <img src="/fotos/mini-<%= f.archivo %>" alt="" loading="lazy">
+          <figcaption>
+            <% if (i === 0) { %><span class="etiqueta">Principal</span><% } else { %>
+            <form method="post" action="/admin/autos/<%= auto.id %>/fotos/<%= f.id %>/principal" class="inline"><input type="hidden" name="_csrf" value="<%= csrf() %>"><button class="link-btn">Hacer principal</button></form>
+            <% } %>
+            <form method="post" action="/admin/autos/<%= auto.id %>/fotos/<%= f.id %>/eliminar" class="inline" data-confirmar="¿Eliminar esta foto?"><input type="hidden" name="_csrf" value="<%= csrf() %>"><button class="link-btn peligro">Eliminar</button></form>
+          </figcaption>
+        </figure>
+        <% }) %>
+      </div>
+      <% } %>
+      <% if (fotos.length < maxFotos) { %>
+      <form method="post" action="/admin/autos/<%= auto.id %>/fotos" enctype="multipart/form-data" class="formulario subir-fotos">
+        <input type="hidden" name="_csrf" value="<%= csrf() %>">
+        <label>Agregar fotos<input type="file" name="fotos" accept="image/*" multiple required data-max-archivos="<%= maxFotos - fotos.length %>"></label>
+        <button class="btn" data-enviando="Subiendo…">Subir fotos</button>
+        <p class="ayuda">Consejo: de día, auto lavado. Frente, atrás, costados, 3/4, tablero encendido, asientos, motor, llantas y maletero.</p>
+      </form>
+      <% } %>
+    </section>
+
+    <section class="panel" id="gastos">
+      <h2>Gastos del auto</h2>
+      <form method="post" action="/admin/autos/<%= auto.id %>/gastos" class="formulario">
+        <input type="hidden" name="_csrf" value="<%= csrf() %>">
+        <div class="fila">
+          <label>Fecha<input type="date" name="fecha" value="<%= hoy %>"></label>
+          <label>Tipo<select name="categoria"><% for (const [k, t] of Object.entries(cat.CATEGORIAS_GASTO)) { %><option value="<%= k %>"><%= t %></option><% } %></select></label>
+        </div>
+        <label>Detalle<input name="concepto" placeholder="Ej. Pintura puerta trasera"></label>
+        <div class="fila">
+          <label>Monto<input name="monto" required inputmode="decimal"></label>
+          <label>Moneda<select name="moneda"><option value="BOB">Bs</option><option value="USD">$us</option></select></label>
+        </div>
+        <button class="btn">Agregar gasto</button>
+      </form>
+      <% if (gastos.length) { %>
+      <table class="tabla">
+        <thead><tr><th>Fecha</th><th>Detalle</th><th class="num">Monto</th><th></th></tr></thead>
+        <tbody>
+        <% for (const g of gastos) { %>
+          <tr>
+            <td><%= g.fecha %></td>
+            <td><%= cat.CATEGORIAS_GASTO[g.categoria] %><%= g.concepto ? ': ' + g.concepto : '' %></td>
+            <td class="num"><%= $.monto(g.monto, g.moneda) %></td>
+            <td><form method="post" action="/admin/autos/<%= auto.id %>/gastos/<%= g.id %>/eliminar" class="inline" data-confirmar="¿Eliminar este gasto?"><input type="hidden" name="_csrf" value="<%= csrf() %>"><button class="link-btn peligro" aria-label="Eliminar">✕</button></form></td>
+          </tr>
+        <% } %>
+        </tbody>
+        <tfoot><tr><th colspan="2">Total</th><th class="num"><%= $.usd(auto.gastosUsd) %></th><th></th></tr></tfoot>
+      </table>
+      <% } %>
+    </section>
+  </div>
+
+  <div>
+    <section class="panel">
+      <h2>📣 Texto para publicar</h2>
+      <p class="ayuda">Cópialo para Marketplace, grupos, TikTok o estados de WhatsApp.</p>
+      <textarea class="texto-publicar" rows="8" readonly id="texto-publicar"><%= textoPublicacion %></textarea>
+      <div class="acciones">
+        <button type="button" class="btn" data-copiar="#texto-publicar">Copiar texto</button>
+        <% if (publicado) { %><button type="button" class="btn btn-borde" data-copiar-valor="<%= urlPublica %>">Copiar link</button><% } %>
+      </div>
+      <% if (!publicado) { %><p class="ayuda">El link al catálogo se agrega cuando el auto está "A la venta".</p><% } %>
+    </section>
+
+    <section class="panel" id="papeles">
+      <h2>Papeles</h2>
+      <form method="post" action="/admin/autos/<%= auto.id %>/documentos" class="formulario">
+        <input type="hidden" name="_csrf" value="<%= csrf() %>">
+        <% for (const [k, t] of Object.entries(cat.DOCUMENTOS)) { %>
+          <label class="check"><input type="checkbox" name="<%= k %>" value="1" <%= auto[k] ? 'checked' : '' %>> <%= t %></label>
+        <% } %>
+        <button class="btn btn-borde">Guardar revisión</button>
+      </form>
+      <p class="ayuda">Con los 5 primeros marcados, el catálogo muestra el sello "Papeles verificados".</p>
+    </section>
+
+    <% if (refs.length) { %>
+    <section class="panel">
+      <h2>Precios vistos en el mercado</h2>
+      <table class="tabla">
+        <thead><tr><th>Fecha</th><th>Año</th><th>Fuente</th><th class="num">Precio</th></tr></thead>
+        <tbody><% for (const p of refs) { %><tr><td><%= p.fecha %></td><td><%= p.anio || '—' %></td><td><%= cat.FUENTES_PRECIO[p.fuente] || '—' %><%= p.vendido_rapido ? ' ⚡' : '' %></td><td class="num"><%= $.usd(p.usd) %></td></tr><% } %></tbody>
+      </table>
+    </section>
+    <% } %>
+
+    <section class="panel" id="venta">
+      <h2>Venta</h2>
+      <% if (auto.estado === 'vendido') { %>
+        <dl class="especificaciones">
+          <div><dt>Fecha</dt><dd><%= auto.venta_fecha %></dd></div>
+          <div><dt>Precio</dt><dd><%= $.monto(auto.venta_precio, auto.venta_moneda) %></dd></div>
+          <div><dt>Comprador</dt><dd><%= auto.comprador_nombre || '—' %> <%= auto.comprador_ci ? '(CI ' + auto.comprador_ci + ')' : '' %></dd></div>
+          <div><dt>Celular</dt><dd><%= auto.comprador_telefono || '—' %></dd></div>
+          <div><dt>Llegó por</dt><dd><%= cat.CANALES[auto.venta_canal] || '—' %></dd></div>
+        </dl>
+        <form method="post" action="/admin/autos/<%= auto.id %>/anular-venta" data-confirmar="¿Anular la venta? El auto volverá a estar a la venta.">
+          <input type="hidden" name="_csrf" value="<%= csrf() %>">
+          <button class="btn btn-borde peligro">Anular venta</button>
+        </form>
+      <% } else { %>
+      <form method="post" action="/admin/autos/<%= auto.id %>/vender" class="formulario">
+        <input type="hidden" name="_csrf" value="<%= csrf() %>">
+        <div class="fila">
+          <label>Fecha *<input type="date" name="venta_fecha" required value="<%= hoy %>"></label>
+          <label>Precio (al contado) *<input name="venta_precio" required inputmode="decimal" value="<%= auto.precio_publicado || '' %>"></label>
+        </div>
+        <div class="fila">
+          <label>Moneda<select name="venta_moneda"><option value="USD">Dólares ($us)</option><option value="BOB">Bolivianos (Bs)</option></select></label>
+          <label>Tipo de cambio<input name="venta_tc" inputmode="decimal" value="<%= s.tipo_cambio %>"></label>
+        </div>
+        <div class="fila">
+          <label>Comprador<input name="comprador_nombre"></label>
+          <label>CI<input name="comprador_ci"></label>
+        </div>
+        <div class="fila">
+          <label>Celular<input name="comprador_telefono"></label>
+          <label>¿Cómo llegó? <select name="venta_canal"><option value="">—</option><% for (const [k, t] of Object.entries(cat.CANALES)) { %><option value="<%= k %>"><%= t %></option><% } %></select></label>
+        </div>
+        <button class="btn btn-grande btn-acento" data-confirmar-click="¿Confirmas la venta?">Registrar venta</button>
+      </form>
+      <% } %>
+    </section>
+
+    <% if (auto.vendedor_nombre || auto.vendedor_telefono || auto.notas) { %>
+    <section class="panel">
+      <h2>Datos internos</h2>
+      <dl class="especificaciones">
+        <% if (auto.vendedor_nombre) { %><div><dt>Le compramos a</dt><dd><%= auto.vendedor_nombre %> <%= auto.vendedor_ci ? '(CI ' + auto.vendedor_ci + ')' : '' %></dd></div><% } %>
+        <% if (auto.vendedor_telefono) { %><div><dt>Celular</dt><dd><%= auto.vendedor_telefono %></dd></div><% } %>
+        <% if (auto.compra_canal) { %><div><dt>Llegó por</dt><dd><%= cat.CANALES[auto.compra_canal] %></dd></div><% } %>
+        <% if (auto.placa) { %><div><dt>Placa</dt><dd><%= auto.placa %></dd></div><% } %>
+        <% if (auto.chasis) { %><div><dt>Chasis</dt><dd><%= auto.chasis %></dd></div><% } %>
+      </dl>
+      <% if (auto.notas) { %><p class="notas"><%= auto.notas %></p><% } %>
+    </section>
+    <% } %>
+
+    <details class="panel zona-peligro">
+      <summary>Eliminar auto</summary>
+      <p class="ayuda">Borra el auto, sus gastos y fotos. Úsalo solo si lo registraste por error.</p>
+      <form method="post" action="/admin/autos/<%= auto.id %>/eliminar" class="formulario">
+        <input type="hidden" name="_csrf" value="<%= csrf() %>">
+        <label>Escribe <b><%= auto.codigo %></b> para confirmar<input name="confirmar" autocomplete="off"></label>
+        <button class="btn peligro-fondo">Eliminar definitivamente</button>
+      </form>
+    </details>
+  </div>
+</div>
+<%- include('../partials/admin-footer') %>

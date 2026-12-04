@@ -1,0 +1,84 @@
+<%- include('../partials/pub-header') %>
+<section class="hero">
+  <div class="contenedor hero-in">
+    <div>
+      <h1>Autos con papeles en regla, <span>precio al contado</span></h1>
+      <p>Revisamos cada auto y sus documentos antes de venderlo. ¿Quieres vender el tuyo? <strong>Te lo compramos al contado.</strong></p>
+      <div class="hero-acciones">
+        <a class="btn btn-grande" href="#autos">Ver autos disponibles</a>
+        <a class="btn btn-grande btn-acento" href="/vender">Vender mi auto</a>
+      </div>
+    </div>
+    <ul class="hero-puntos">
+      <li>✅ Papeles verificados</li>
+      <li>💵 Pago al contado</li>
+      <li>📍 <%= s.direccion %></li>
+    </ul>
+  </div>
+</section>
+
+<section class="contenedor" id="autos">
+  <form class="filtros" method="get" action="/#autos">
+    <input type="search" name="q" value="<%= filtros.q %>" placeholder="Buscar marca o modelo" aria-label="Buscar">
+    <select name="marca" aria-label="Marca">
+      <option value="">Todas las marcas</option>
+      <% for (const m of marcas) { %><option <%= filtros.marca === m ? 'selected' : '' %>><%= m %></option><% } %>
+    </select>
+    <select name="tipo" aria-label="Tipo">
+      <option value="">Todos los tipos</option>
+      <% for (const [k, v] of Object.entries(cat.TIPOS)) { %><option value="<%= k %>" <%= filtros.tipo === k ? 'selected' : '' %>><%= v %></option><% } %>
+    </select>
+    <select name="combustible" aria-label="Combustible">
+      <option value="">Cualquier combustible</option>
+      <% for (const [k, v] of Object.entries(cat.COMBUSTIBLES)) { %><option value="<%= k %>" <%= filtros.combustible === k ? 'selected' : '' %>><%= v %></option><% } %>
+    </select>
+    <input type="number" name="precio_max" min="0" step="500" value="<%= filtros.precio_max %>" placeholder="Precio máx. ($us)" aria-label="Precio máximo en dólares">
+    <select name="orden" aria-label="Ordenar">
+      <option value="recientes">Más recientes</option>
+      <option value="precio_asc" <%= filtros.orden === 'precio_asc' ? 'selected' : '' %>>Menor precio</option>
+      <option value="precio_desc" <%= filtros.orden === 'precio_desc' ? 'selected' : '' %>>Mayor precio</option>
+      <option value="anio_desc" <%= filtros.orden === 'anio_desc' ? 'selected' : '' %>>Más nuevos</option>
+    </select>
+    <button class="btn">Buscar</button>
+  </form>
+
+  <% if (!autos.length) { %>
+    <div class="vacio">
+      <h2>No encontramos autos con esos filtros</h2>
+      <p>Escríbenos y te avisamos cuando llegue uno como el que buscas.</p>
+      <% if (wa(s.whatsapp)) { %><a class="btn btn-wa" href="<%= wa(s.whatsapp, 'Hola, estoy buscando un auto. ¿Me avisan cuando tengan uno?') %>" target="_blank" rel="noopener">Escribir por WhatsApp</a><% } %>
+    </div>
+  <% } else { %>
+  <p class="conteo"><%= autos.length %> auto<%= autos.length === 1 ? '' : 's' %> disponible<%= autos.length === 1 ? '' : 's' %></p>
+  <div class="grilla">
+    <% for (const a of autos) { %>
+    <article class="tarjeta">
+      <a href="/auto/<%= a.codigo %>" class="tarjeta-foto">
+        <% if (a.foto) { %><img src="/fotos/mini-<%= a.foto %>" alt="<%= a.marca %> <%= a.modelo %>" loading="lazy"><% } else { %><span class="sin-foto">Foto pronto</span><% } %>
+        <% if (a.estado === 'reservado') { %><span class="sello sello-reservado">Reservado</span><% } else if (a.verificado) { %><span class="sello">✔ Papeles verificados</span><% } %>
+      </a>
+      <div class="tarjeta-cuerpo">
+        <h2><a href="/auto/<%= a.codigo %>"><%= a.marca %> <%= a.modelo %></a></h2>
+        <p class="datos"><%= [a.anio, a.kilometraje != null ? $.formatoNumero(a.kilometraje) + ' km' : null, cat.COMBUSTIBLES[a.combustible], cat.TRANSMISIONES[a.transmision]].filter(Boolean).join(' · ') %></p>
+        <p class="precio"><%= $.usd(a.precio_publicado) %> <small><%= $.bob(a.precio_publicado * s.tipo_cambio_num) %></small></p>
+        <div class="tarjeta-acciones">
+          <a class="btn btn-borde" href="/auto/<%= a.codigo %>">Ver detalles</a>
+          <% if (wa(s.whatsapp)) { %><a class="btn btn-wa" target="_blank" rel="noopener" href="<%= wa(s.whatsapp, `Hola, me interesa el ${a.marca} ${a.modelo} ${a.anio || ''} (código ${a.codigo}). ¿Sigue disponible?`) %>">WhatsApp</a><% } %>
+        </div>
+      </div>
+    </article>
+    <% } %>
+  </div>
+  <% } %>
+</section>
+
+<section class="banda-vender">
+  <div class="contenedor banda-in">
+    <div>
+      <h2>¿Necesitas vender tu auto rápido?</h2>
+      <p>Mándanos los datos y fotos. Te damos una oferta y <strong>pagamos al contado</strong>, con todos los papeles en regla.</p>
+    </div>
+    <a class="btn btn-grande btn-acento" href="/vender">Quiero una oferta</a>
+  </div>
+</section>
+<%- include('../partials/pub-footer') %>

@@ -1,0 +1,64 @@
+<%- include('../partials/admin-header') %>
+<div class="cabecera"><h1>Precios del mercado</h1></div>
+<p class="ayuda">Anota los autos que ves en la feria, Marketplace o TikTok (marca, modelo, año, precio). Así armas tu propia tabla de precios para saber cuánto ofrecer y a cuánto vender. Marca ⚡ si el auto se vendió rápido.</p>
+<div class="dos-col col-ancha">
+  <section class="panel">
+    <h2>Anotar precio</h2>
+    <form method="post" action="/admin/precios" class="formulario">
+      <input type="hidden" name="_csrf" value="<%= csrf() %>">
+      <div class="fila">
+        <label>Fecha<input type="date" name="fecha" value="<%= hoy %>"></label>
+        <label>Dónde lo viste<select name="fuente"><% for (const [k, t] of Object.entries(cat.FUENTES_PRECIO)) { %><option value="<%= k %>"><%= t %></option><% } %></select></label>
+      </div>
+      <div class="fila">
+        <label>Marca *<input name="marca" required></label>
+        <label>Modelo *<input name="modelo" required></label>
+      </div>
+      <div class="fila">
+        <label>Año<input name="anio" type="number"></label>
+        <label>Kilometraje<input name="kilometraje" inputmode="numeric"></label>
+      </div>
+      <div class="fila">
+        <label>Precio *<input name="precio" required inputmode="decimal"></label>
+        <label>Moneda<select name="moneda"><option value="USD">$us</option><option value="BOB">Bs</option></select></label>
+      </div>
+      <label class="check"><input type="checkbox" name="vendido_rapido" value="1"> ⚡ Se vendió rápido</label>
+      <label>Notas<input name="notas" placeholder="Ej. Con GNV, chapería regular"></label>
+      <button class="btn">Guardar</button>
+    </form>
+  </section>
+  <div>
+    <section class="panel">
+      <div class="cabecera">
+        <h2>Resumen por modelo</h2>
+        <form method="get" class="filtros compacto"><input type="search" name="q" value="<%= q || '' %>" placeholder="Buscar"><button class="btn btn-borde">Buscar</button></form>
+      </div>
+      <% if (!resumenModelos.length) { %><p class="ayuda">Todavía no anotaste precios.</p><% } else { %>
+      <table class="tabla tabla-responsiva">
+        <thead><tr><th>Modelo</th><th class="num">Anotados</th><th class="num">Promedio</th><th class="num">Rango</th><th class="num">⚡</th></tr></thead>
+        <tbody><% for (const m of resumenModelos) { %>
+          <tr><td data-t="Modelo"><%= m.modelo %></td><td data-t="Anotados" class="num"><%= m.n %></td><td data-t="Promedio" class="num"><%= $.usd(m.promedio) %></td><td data-t="Rango" class="num"><%= $.usd(m.min) %> – <%= $.usd(m.max) %></td><td data-t="Rápidos" class="num"><%= m.rapidos %></td></tr>
+        <% } %></tbody>
+      </table>
+      <% } %>
+    </section>
+    <% if (precios.length) { %>
+    <section class="panel">
+      <h2>Últimos anotados</h2>
+      <table class="tabla tabla-responsiva">
+        <thead><tr><th>Fecha</th><th>Auto</th><th>Fuente</th><th class="num">Precio</th><th></th></tr></thead>
+        <tbody><% for (const p of precios) { %>
+          <tr>
+            <td data-t="Fecha"><%= p.fecha %></td>
+            <td data-t="Auto"><%= p.marca %> <%= p.modelo %> <%= p.anio || '' %><% if (p.kilometraje) { %> <small>· <%= $.formatoNumero(p.kilometraje) %> km</small><% } %><% if (p.notas) { %><br><small><%= p.notas %></small><% } %></td>
+            <td data-t="Fuente"><%= cat.FUENTES_PRECIO[p.fuente] || '—' %><%= p.vendido_rapido ? ' ⚡' : '' %></td>
+            <td data-t="Precio" class="num"><%= $.monto(p.precio, p.moneda) %></td>
+            <td><form method="post" action="/admin/precios/<%= p.id %>/eliminar" class="inline" data-confirmar="¿Eliminar?"><input type="hidden" name="_csrf" value="<%= csrf() %>"><button class="link-btn peligro" aria-label="Eliminar">✕</button></form></td>
+          </tr>
+        <% } %></tbody>
+      </table>
+    </section>
+    <% } %>
+  </div>
+</div>
+<%- include('../partials/admin-footer') %>

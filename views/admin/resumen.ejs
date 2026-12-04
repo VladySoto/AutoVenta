@@ -1,0 +1,71 @@
+<%- include('../partials/admin-header') %>
+<div class="cabecera">
+  <h1>Resumen</h1>
+  <div class="acciones">
+    <a class="btn" href="/admin/autos/nuevo">+ Registrar compra</a>
+    <a class="btn btn-borde" href="/admin/solicitudes">Solicitudes<% if (r.solicitudesNuevas) { %> <span class="burbuja"><%= r.solicitudesNuevas %></span><% } %></a>
+  </div>
+</div>
+
+<div class="kpis">
+  <div class="kpi"><span>Saldo en caja</span><strong class="<%= r.caja.saldo < 0 ? 'negativo' : '' %>"><%= $.usd(r.caja.saldo) %></strong><small><%= $.bob(r.caja.saldo * s.tipo_cambio_num) %></small></div>
+  <div class="kpi"><span>Plata invertida en autos sin vender</span><strong><%= $.usd(r.capitalInvertido) %></strong><small><%= r.inventarioCount %> auto(s) en inventario · <%= r.aLaVenta %> publicados</small></div>
+  <div class="kpi"><span>Ganancia este mes</span><strong class="<%= r.gananciaMes < 0 ? 'negativo' : 'positivo' %>"><%= $.usd(r.gananciaMes) %></strong><small><%= r.vendidosMes %> vendido(s) · <%= r.compradosMes %> comprado(s)</small></div>
+  <div class="kpi"><span>Días promedio para vender</span><strong><%= r.diasPromedioVenta != null ? r.diasPromedioVenta + ' días' : '—' %></strong><small><%= r.gananciaPromedio != null ? 'Ganancia promedio ' + $.usd(r.gananciaPromedio) + ' por auto' : 'Últimos 90 días' %></small></div>
+</div>
+
+<div class="dos-col">
+  <section class="panel">
+    <h2>⚠️ Autos que llevan mucho tiempo (<%= s.dias_alerta_num %>+ días)</h2>
+    <% if (!r.estancados.length) { %><p class="ayuda">Ninguno. ¡Bien!</p><% } else { %>
+    <p class="ayuda">Plata parada. Considera bajar el precio o publicar más seguido.</p>
+    <table class="tabla">
+      <thead><tr><th>Auto</th><th>Días</th><th class="num">Costo</th><th class="num">Precio</th></tr></thead>
+      <tbody>
+      <% for (const a of r.estancados) { %>
+        <tr><td><a href="/admin/autos/<%= a.id %>"><%= a.codigo %> <%= a.marca %> <%= a.modelo %></a></td><td><%= a.dias %></td><td class="num"><%= $.usd(a.costoUsd) %></td><td class="num"><%= a.precio_publicado ? $.usd(a.precio_publicado) : '—' %></td></tr>
+      <% } %>
+      </tbody>
+    </table>
+    <% } %>
+  </section>
+  <section class="panel">
+    <h2>📄 Publicados sin papeles completos</h2>
+    <% if (!r.sinPapeles.length) { %><p class="ayuda">Todos los autos publicados tienen los papeles verificados.</p><% } else { %>
+    <p class="ayuda">No muestran el sello "Papeles verificados" en el catálogo.</p>
+    <ul class="lista">
+      <% for (const a of r.sinPapeles) { %><li><a href="/admin/autos/<%= a.id %>#papeles"><%= a.codigo %> <%= a.marca %> <%= a.modelo %></a></li><% } %>
+    </ul>
+    <% } %>
+  </section>
+</div>
+
+<section class="panel">
+  <h2>📣 ¿Qué publicidad funciona?</h2>
+  <p class="ayuda">Por dónde llegaron tus clientes. Anota siempre el canal al registrar compras, ventas y solicitudes.</p>
+  <div class="tres-col">
+    <% for (const [titulo, datos] of [['Ventas', r.ventasPorCanal], ['Compras', r.comprasPorCanal], ['Solicitudes', r.solicitudesPorCanal]]) { %>
+    <div>
+      <h3><%= titulo %></h3>
+      <% if (!datos.length) { %><p class="ayuda">Sin datos todavía.</p><% } else { const max = datos[0][1]; %>
+      <ul class="barras">
+        <% for (const [canal, n] of datos) { %>
+          <li><span><%= cat.CANALES[canal] || 'Sin dato' %></span><span class="barra"><i style="width: <%= Math.round(n / max * 100) %>%"></i></span><b><%= n %></b></li>
+        <% } %>
+      </ul>
+      <% } %>
+    </div>
+    <% } %>
+  </div>
+</section>
+
+<section class="panel">
+  <h2>Totales históricos</h2>
+  <dl class="especificaciones">
+    <div><dt>Ganancia total (autos vendidos)</dt><dd><%= $.usd(r.gananciaTotal) %></dd></div>
+    <div><dt>Total invertido en compras</dt><dd><%= $.usd(r.caja.compras) %></dd></div>
+    <div><dt>Total gastado en reparaciones y trámites</dt><dd><%= $.usd(r.caja.gastosAutos) %></dd></div>
+    <div><dt>Total vendido</dt><dd><%= $.usd(r.caja.ventas) %></dd></div>
+  </dl>
+</section>
+<%- include('../partials/admin-footer') %>

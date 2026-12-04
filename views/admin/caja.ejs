@@ -1,0 +1,58 @@
+<%- include('../partials/admin-header') %>
+<div class="cabecera"><h1>Caja</h1></div>
+<div class="kpis">
+  <div class="kpi"><span>Saldo actual</span><strong class="<%= resumen.saldo < 0 ? 'negativo' : '' %>"><%= $.usd(resumen.saldo) %></strong><small><%= $.bob(resumen.saldo * s.tipo_cambio_num) %></small></div>
+  <div class="kpi"><span>Ventas de autos</span><strong class="positivo"><%= $.usd(resumen.ventas) %></strong></div>
+  <div class="kpi"><span>Compras + gastos de autos</span><strong><%= $.usd(resumen.compras + resumen.gastosAutos) %></strong></div>
+  <div class="kpi"><span>Otros ingresos / egresos</span><strong><%= $.usd(resumen.ingresosOtros) %> / <%= $.usd(resumen.egresosOtros) %></strong><small>Aportes, alquiler, publicidad…</small></div>
+</div>
+<p class="ayuda">Las compras, gastos y ventas de autos entran solas a la caja. Aquí anota lo demás: el capital con el que empiezas (aporte), alquiler, publicidad, sitio en la feria, retiros. Montos convertidos a dólares con el tipo de cambio de cada día.</p>
+
+<div class="dos-col col-ancha">
+  <section class="panel">
+    <h2>Anotar movimiento</h2>
+    <form method="post" action="/admin/caja" class="formulario">
+      <input type="hidden" name="_csrf" value="<%= csrf() %>">
+      <div class="fila">
+        <label>Fecha<input type="date" name="fecha" value="<%= hoy %>"></label>
+        <label>Tipo<select name="tipo"><option value="egreso">Sale dinero</option><option value="ingreso">Entra dinero</option></select></label>
+      </div>
+      <label>Categoría<select name="categoria"><% for (const [k, t] of Object.entries(cat.CATEGORIAS_MOVIMIENTO)) { %><option value="<%= k %>"><%= t %></option><% } %></select></label>
+      <label>Detalle<input name="concepto" placeholder="Ej. Anuncios Facebook diciembre"></label>
+      <div class="fila">
+        <label>Monto<input name="monto" required inputmode="decimal"></label>
+        <label>Moneda<select name="moneda"><option value="BOB">Bs</option><option value="USD">$us</option></select></label>
+      </div>
+      <button class="btn">Guardar</button>
+    </form>
+  </section>
+  <section class="panel">
+    <div class="cabecera">
+      <h2>Movimientos</h2>
+      <form method="get" class="filtros compacto">
+        <input type="date" name="desde" value="<%= desde || '' %>" aria-label="Desde">
+        <input type="date" name="hasta" value="<%= hasta || '' %>" aria-label="Hasta">
+        <button class="btn btn-borde">Filtrar</button>
+      </form>
+    </div>
+    <% if (!items.length) { %><p class="ayuda">Sin movimientos.</p><% } else { %>
+    <% const tIn = items.filter((i) => i.tipo === 'ingreso').reduce((a, i) => a + i.usd, 0); const tOut = items.filter((i) => i.tipo === 'egreso').reduce((a, i) => a + i.usd, 0); %>
+    <p class="ayuda">En este periodo: entró <b class="positivo"><%= $.usd(tIn) %></b>, salió <b><%= $.usd(tOut) %></b>.</p>
+    <table class="tabla tabla-responsiva">
+      <thead><tr><th>Fecha</th><th>Concepto</th><th class="num">Monto</th><th class="num">En $us</th><th></th></tr></thead>
+      <tbody>
+      <% for (const i of items) { %>
+        <tr>
+          <td data-t="Fecha"><%= i.fecha %></td>
+          <td data-t="Concepto"><small><%= cat.CATEGORIAS_MOVIMIENTO[i.categoria] || i.categoria %></small><br><% if (i.autoId) { %><a href="/admin/autos/<%= i.autoId %>"><%= i.concepto %></a><% } else { %><%= i.concepto || '' %><% } %></td>
+          <td data-t="Monto" class="num <%= i.tipo === 'ingreso' ? 'positivo' : '' %>"><%= i.tipo === 'ingreso' ? '+' : '−' %> <%= $.monto(i.monto, i.moneda) %></td>
+          <td data-t="En $us" class="num"><%= $.usd(i.usd) %></td>
+          <td><% if (i.movimientoId) { %><form method="post" action="/admin/caja/<%= i.movimientoId %>/eliminar" class="inline" data-confirmar="¿Eliminar este movimiento?"><input type="hidden" name="_csrf" value="<%= csrf() %>"><button class="link-btn peligro" aria-label="Eliminar">✕</button></form><% } %></td>
+        </tr>
+      <% } %>
+      </tbody>
+    </table>
+    <% } %>
+  </section>
+</div>
+<%- include('../partials/admin-footer') %>

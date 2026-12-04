@@ -1,0 +1,26 @@
+<%- include('../partials/admin-header') %>
+<div class="cabecera"><h1>Anotar solicitud</h1><a class="btn btn-borde" href="/admin/solicitudes">Cancelar</a></div>
+<% if (error) { %><div class="aviso aviso-error"><%= error %></div><% } %>
+<form class="formulario panel angosto-izq" method="post" action="/admin/solicitudes/nueva">
+  <input type="hidden" name="_csrf" value="<%= csrf() %>">
+  <div class="fila">
+    <label>Nombre *<input name="nombre" required value="<%= sol.nombre || '' %>"></label>
+    <label>Celular *<input name="telefono" required value="<%= sol.telefono || '' %>"></label>
+  </div>
+  <div class="fila">
+    <label>Marca<input name="marca" value="<%= sol.marca || '' %>"></label>
+    <label>Modelo<input name="modelo" value="<%= sol.modelo || '' %>"></label>
+  </div>
+  <div class="fila">
+    <label>Año<input name="anio" type="number" value="<%= sol.anio || '' %>"></label>
+    <label>Kilometraje<input name="kilometraje" inputmode="numeric" value="<%= sol.kilometraje || '' %>"></label>
+  </div>
+  <div class="fila">
+    <label>Estado del auto<select name="estado_auto"><% for (const [k, t] of Object.entries(cat.ESTADOS_AUTO_CLIENTE)) { %><option value="<%= k %>" <%= sol.estado_auto === k ? 'selected' : '' %>><%= t %></option><% } %></select></label>
+    <label>Cuánto pide ($us)<input name="precio_esperado" inputmode="decimal" value="<%= sol.precio_esperado || '' %>"></label>
+  </div>
+  <label>¿Cómo llegó?<select name="canal"><option value="">—</option><% for (const [k, t] of Object.entries(cat.CANALES)) { %><option value="<%= k %>" <%= sol.canal === k ? 'selected' : '' %>><%= t %></option><% } %></select></label>
+  <label>Comentarios<textarea name="mensaje" rows="3"><%= sol.mensaje || '' %></textarea></label>
+  <button class="btn btn-grande">Guardar</button>
+</form>
+<%- include('../partials/admin-footer') %>

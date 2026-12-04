@@ -1,0 +1,38 @@
+<%- include('../partials/admin-header') %>
+<div class="cabecera">
+  <h1>Autos</h1>
+  <a class="btn" href="/admin/autos/nuevo">+ Registrar compra</a>
+</div>
+<form class="filtros" method="get">
+  <input type="search" name="q" value="<%= q || '' %>" placeholder="Marca, modelo, código o placa">
+  <select name="estado">
+    <option value="">En inventario (sin vender)</option>
+    <% for (const [k, v] of Object.entries(cat.ESTADOS_AUTO)) { %><option value="<%= k %>" <%= estado === k ? 'selected' : '' %>><%= v %></option><% } %>
+    <option value="todos" <%= estado === 'todos' ? 'selected' : '' %>>Todos</option>
+  </select>
+  <button class="btn">Filtrar</button>
+</form>
+<% if (!autos.length) { %>
+  <div class="vacio"><p>No hay autos aquí todavía.</p><a class="btn" href="/admin/autos/nuevo">Registrar el primero</a></div>
+<% } else { %>
+<div class="lista-autos">
+  <% for (const a of autos) { %>
+  <a class="fila-auto" href="/admin/autos/<%= a.id %>">
+    <span class="mini"><% if (a.foto) { %><img src="/fotos/mini-<%= a.foto %>" alt="" loading="lazy"><% } else { %>📷<% } %></span>
+    <span class="info">
+      <strong><%= a.codigo %> · <%= a.marca %> <%= a.modelo %> <%= a.anio || '' %></strong>
+      <small><span class="estado estado-<%= a.estado %>"><%= cat.ESTADOS_AUTO[a.estado] %></span> <%= a.placa ? '· ' + a.placa : '' %> · <%= a.dias %> días <%= a.verificado ? '· ✔ papeles' : '' %></small>
+    </span>
+    <span class="cifras">
+      <small>Costo <%= $.usd(a.costoUsd) %></small>
+      <% if (a.estado === 'vendido') { %>
+        <b class="<%= a.gananciaUsd < 0 ? 'negativo' : 'positivo' %>">Ganó <%= $.usd(a.gananciaUsd) %></b>
+      <% } else if (a.precio_publicado) { %>
+        <b>Precio <%= $.usd(a.precio_publicado) %></b>
+      <% } %>
+    </span>
+  </a>
+  <% } %>
+</div>
+<% } %>
+<%- include('../partials/admin-footer') %>

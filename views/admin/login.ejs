@@ -1,0 +1,15 @@
+<%- include('../partials/admin-header') %>
+<section class="login">
+  <h1>Ingresar al panel</h1>
+  <% if (error) { %><div class="aviso aviso-error"><%= error %></div><% } %>
+  <% if (!hayUsuarios) { %>
+    <div class="aviso aviso-info">Todavía no hay usuarios. Crea el primero desde la terminal con:<br><code>npm run crear-usuario -- tu_usuario tu_contraseña</code></div>
+  <% } %>
+  <form method="post" action="/admin/login" class="formulario tarjeta-form">
+    <input type="hidden" name="_csrf" value="<%= csrf() %>">
+    <label>Usuario<input name="usuario" required autocomplete="username" autocapitalize="none"></label>
+    <label>Contraseña<input name="clave" type="password" required autocomplete="current-password"></label>
+    <button class="btn btn-grande">Ingresar</button>
+  </form>
+</section>
+<%- include('../partials/admin-footer') %>

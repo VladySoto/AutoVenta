@@ -1,0 +1,65 @@
+<%- include('../partials/pub-header', {
+  descripcion: `${auto.marca} ${auto.modelo} ${auto.anio || ''} a ${$.usd(auto.precio_publicado)} al contado. ${s.direccion}`,
+  og: { titulo: `${auto.marca} ${auto.modelo} ${auto.anio || ''} – ${$.usd(auto.precio_publicado)}`, descripcion: `${auto.verificado ? 'Papeles verificados. ' : ''}Precio al contado. ${s.marca_nombre}`, url: urlAuto, imagen: ogImagen },
+  waTexto: `Hola, me interesa el ${auto.marca} ${auto.modelo} ${auto.anio || ''} (código ${auto.codigo}): ${urlAuto}`
+}) %>
+<section class="contenedor detalle">
+  <p class="migas"><a href="/">← Volver a todos los autos</a></p>
+  <div class="detalle-grid">
+    <div class="galeria" data-galeria>
+      <div class="galeria-principal">
+        <% if (fotos.length) { %>
+          <img src="/fotos/<%= fotos[0].archivo %>" alt="<%= auto.marca %> <%= auto.modelo %>" data-galeria-principal>
+        <% } else { %><span class="sin-foto grande">Fotos pronto</span><% } %>
+        <% if (auto.estado === 'reservado') { %><span class="sello sello-reservado">Reservado</span><% } %>
+      </div>
+      <% if (fotos.length > 1) { %>
+      <div class="galeria-miniaturas">
+        <% fotos.forEach((f, i) => { %>
+          <button type="button" class="<%= i === 0 ? 'activa' : '' %>" data-foto="/fotos/<%= f.archivo %>" aria-label="Foto <%= i + 1 %>"><img src="/fotos/mini-<%= f.archivo %>" alt="" loading="lazy"></button>
+        <% }) %>
+      </div>
+      <% } %>
+    </div>
+
+    <div class="ficha">
+      <p class="codigo">Código <%= auto.codigo %></p>
+      <h1><%= auto.marca %> <%= auto.modelo %> <%= auto.anio || '' %></h1>
+      <p class="precio grande"><%= $.usd(auto.precio_publicado) %> <small><%= $.bob(auto.precio_publicado * s.tipo_cambio_num) %></small></p>
+      <p class="nota-contado">Precio al contado</p>
+      <% if (auto.verificado) { %>
+      <div class="verificado">
+        <strong>✔ Papeles verificados</strong>
+        <ul>
+          <li>RUAT y datos del vehículo revisados</li>
+          <li>Sin gravámenes</li>
+          <li>Sin denuncia de robo</li>
+          <li>Sin infracciones pendientes</li>
+          <li>Impuestos al día</li>
+        </ul>
+      </div>
+      <% } %>
+      <dl class="especificaciones">
+        <% const filas = [
+          ['Año', auto.anio], ['Kilometraje', auto.kilometraje != null ? $.formatoNumero(auto.kilometraje) + ' km' : null],
+          ['Combustible', cat.COMBUSTIBLES[auto.combustible]], ['Transmisión', cat.TRANSMISIONES[auto.transmision]],
+          ['Tipo', cat.TIPOS[auto.tipo]], ['Color', auto.color], ['Motor', auto.cilindrada],
+        ].filter((f) => f[1]); %>
+        <% for (const [k, v] of filas) { %><div><dt><%= k %></dt><dd><%= v %></dd></div><% } %>
+      </dl>
+      <div class="ficha-acciones">
+        <% if (wa(s.whatsapp)) { %>
+        <a class="btn btn-wa btn-grande" target="_blank" rel="noopener" href="<%= wa(s.whatsapp, `Hola, me interesa el ${auto.marca} ${auto.modelo} ${auto.anio || ''} (código ${auto.codigo}): ${urlAuto}`) %>">Consultar por WhatsApp</a>
+        <% } %>
+        <button type="button" class="btn btn-borde" data-compartir data-url="<%= urlAuto %>" data-titulo="<%= auto.marca %> <%= auto.modelo %> <%= auto.anio || '' %>">Compartir</button>
+      </div>
+      <% if (auto.descripcion) { %>
+      <div class="descripcion">
+        <h2>Descripción</h2>
+        <p><%= auto.descripcion %></p>
+      </div>
+      <% } %>
+    </div>
+  </div>
+</section>
+<%- include('../partials/pub-footer', { waTexto: `Hola, me interesa el ${auto.marca} ${auto.modelo} ${auto.anio || ''} (código ${auto.codigo}): ${urlAuto}` }) %>

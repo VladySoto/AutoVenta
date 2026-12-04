@@ -1,0 +1,89 @@
+<%- include('../partials/admin-header') %>
+<% const v = (k) => auto[k] == null ? '' : auto[k]; const sel = (k, val) => auto[k] === val ? 'selected' : ''; %>
+<div class="cabecera">
+  <h1><%= titulo %><%= auto.codigo ? ' ' + auto.codigo : '' %></h1>
+  <a class="btn btn-borde" href="<%= auto.id ? '/admin/autos/' + auto.id : '/admin/autos' %>">Cancelar</a>
+</div>
+<% if (errores.length) { %><div class="aviso aviso-error"><ul><% for (const e of errores) { %><li><%= e %></li><% } %></ul></div><% } %>
+<form class="formulario" method="post" action="<%= auto.id ? '/admin/autos/' + auto.id + '/editar' : '/admin/autos/nuevo' %>">
+  <input type="hidden" name="_csrf" value="<%= csrf() %>">
+  <% if (solicitudId) { %><input type="hidden" name="solicitud_id" value="<%= solicitudId %>"><% } %>
+  <div class="dos-col">
+    <fieldset class="panel">
+      <legend>Datos del auto</legend>
+      <div class="fila">
+        <label>Marca *<input name="marca" required value="<%= v('marca') %>" list="lista-marcas"></label>
+        <label>Modelo *<input name="modelo" required value="<%= v('modelo') %>"></label>
+      </div>
+      <datalist id="lista-marcas"><% for (const m of ['Toyota','Nissan','Suzuki','Mitsubishi','Honda','Hyundai','Kia','Mazda','Chevrolet','Volkswagen','Subaru','Isuzu','Ford','Daihatsu','Chery','JAC','Great Wall','BYD']) { %><option value="<%= m %>"><% } %></datalist>
+      <div class="fila">
+        <label>Año<input name="anio" type="number" min="1950" max="2035" value="<%= v('anio') %>"></label>
+        <label>Color<input name="color" value="<%= v('color') %>"></label>
+      </div>
+      <div class="fila">
+        <label>Tipo<select name="tipo"><option value="">—</option><% for (const [k, t] of Object.entries(cat.TIPOS)) { %><option value="<%= k %>" <%= sel('tipo', k) %>><%= t %></option><% } %></select></label>
+        <label>Combustible<select name="combustible"><option value="">—</option><% for (const [k, t] of Object.entries(cat.COMBUSTIBLES)) { %><option value="<%= k %>" <%= sel('combustible', k) %>><%= t %></option><% } %></select></label>
+      </div>
+      <div class="fila">
+        <label>Transmisión<select name="transmision"><option value="">—</option><% for (const [k, t] of Object.entries(cat.TRANSMISIONES)) { %><option value="<%= k %>" <%= sel('transmision', k) %>><%= t %></option><% } %></select></label>
+        <label>Kilometraje<input name="kilometraje" inputmode="numeric" value="<%= v('kilometraje') %>"></label>
+      </div>
+      <div class="fila">
+        <label>Placa<input name="placa" value="<%= v('placa') %>"></label>
+        <label>Motor (cc)<input name="cilindrada" value="<%= v('cilindrada') %>" placeholder="Ej. 2000 cc"></label>
+      </div>
+      <label>N° de chasis<input name="chasis" value="<%= v('chasis') %>"></label>
+      <label>Descripción para el catálogo<textarea name="descripcion" rows="4" placeholder="Ej. Único dueño, mantenimiento al día, llantas nuevas…"><%= v('descripcion') %></textarea></label>
+    </fieldset>
+
+    <div>
+      <fieldset class="panel">
+        <legend>Compra (al contado)</legend>
+        <div class="fila">
+          <label>Fecha de compra *<input type="date" name="compra_fecha" required value="<%= v('compra_fecha') %>"></label>
+          <label>Precio pagado *<input name="compra_precio" required inputmode="decimal" value="<%= v('compra_precio') %>"></label>
+        </div>
+        <div class="fila">
+          <label>Moneda<select name="compra_moneda"><option value="USD" <%= sel('compra_moneda', 'USD') %>>Dólares ($us)</option><option value="BOB" <%= sel('compra_moneda', 'BOB') %>>Bolivianos (Bs)</option></select></label>
+          <label>Tipo de cambio<input name="compra_tc" inputmode="decimal" value="<%= v('compra_tc') %>"></label>
+        </div>
+        <div class="fila">
+          <label>Vendedor (nombre)<input name="vendedor_nombre" value="<%= v('vendedor_nombre') %>"></label>
+          <label>CI del vendedor<input name="vendedor_ci" value="<%= v('vendedor_ci') %>"></label>
+        </div>
+        <div class="fila">
+          <label>Celular del vendedor<input name="vendedor_telefono" value="<%= v('vendedor_telefono') %>"></label>
+          <label>¿Cómo llegó?<select name="compra_canal"><option value="">—</option><% for (const [k, t] of Object.entries(cat.CANALES)) { %><option value="<%= k %>" <%= sel('compra_canal', k) %>><%= t %></option><% } %></select></label>
+        </div>
+      </fieldset>
+
+      <fieldset class="panel">
+        <legend>Venta</legend>
+        <label>Precio de venta publicado ($us)<input name="precio_publicado" inputmode="decimal" value="<%= v('precio_publicado') %>"></label>
+        <% if (auto.estado === 'vendido') { %>
+          <p class="ayuda">Este auto ya está vendido.</p>
+        <% } else { %>
+        <label>Estado
+          <select name="estado"><% for (const [k, t] of Object.entries(cat.ESTADOS_AUTO)) { if (k === 'vendido') continue; %><option value="<%= k %>" <%= sel('estado', k) %>><%= t %></option><% } %></select>
+        </label>
+        <p class="ayuda">Solo los autos "A la venta" y "Reservado" aparecen en el catálogo público.</p>
+        <% } %>
+        <label class="check"><input type="checkbox" name="destacado" value="1" <%= auto.destacado ? 'checked' : '' %>> Mostrar primero en el catálogo</label>
+      </fieldset>
+
+      <fieldset class="panel">
+        <legend>Papeles revisados</legend>
+        <% for (const [k, t] of Object.entries(cat.DOCUMENTOS)) { %>
+          <label class="check"><input type="checkbox" name="<%= k %>" value="1" <%= auto[k] ? 'checked' : '' %>> <%= t %></label>
+        <% } %>
+      </fieldset>
+
+      <fieldset class="panel">
+        <legend>Notas internas</legend>
+        <textarea name="notas" rows="3" placeholder="Solo se ven en el panel"><%= v('notas') %></textarea>
+      </fieldset>
+    </div>
+  </div>
+  <button class="btn btn-grande">Guardar</button>
+</form>
+<%- include('../partials/admin-footer') %>

@@ -1,0 +1,12 @@
+<%- include('head') %>
+<body class="publico">
+<header class="pub-header">
+  <div class="contenedor pub-header-in">
+    <a class="logo" href="/"><span class="logo-icono" aria-hidden="true">🚗</span><span><strong><%= s.marca_nombre %></strong><small><%= s.marca_eslogan %></small></span></a>
+    <nav class="pub-nav">
+      <a href="/" class="<%= ruta === '/' ? 'activo' : '' %>">Autos en venta</a>
+      <a href="/vender" class="btn btn-acento <%= ruta.startsWith('/vender') ? 'activo' : '' %>">Vende tu auto</a>
+    </nav>
+  </div>
+</header>
+<main>

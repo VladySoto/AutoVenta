@@ -1,0 +1,8 @@
+<%- include('../partials/pub-header') %>
+<section class="contenedor vacio">
+  <h1>¡Recibimos tus datos! 🙌</h1>
+  <p>Revisaremos la información de tu auto y te contactaremos pronto con una oferta al contado.</p>
+  <% if (wa(s.whatsapp)) { %><p><a class="btn btn-wa" href="<%= wa(s.whatsapp, 'Hola, acabo de enviar los datos de mi auto por la página.') %>" target="_blank" rel="noopener">Avisar por WhatsApp</a></p><% } %>
+  <p><a href="/">Ver autos en venta</a></p>
+</section>
+<%- include('../partials/pub-footer') %>

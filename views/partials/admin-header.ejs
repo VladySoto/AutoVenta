@@ -1,0 +1,22 @@
+<%- include('head', { privado: true }) %>
+<body class="admin">
+<header class="adm-header">
+  <div class="contenedor adm-header-in">
+    <a class="logo logo-adm" href="/admin"><span class="logo-icono" aria-hidden="true">🚗</span><strong><%= s.marca_nombre %></strong><span class="etiqueta">Panel</span></a>
+    <% if (usuario) { %>
+    <button class="menu-btn" type="button" aria-controls="adm-nav" aria-expanded="false" data-menu>☰ Menú</button>
+    <nav class="adm-nav" id="adm-nav">
+      <a href="/admin" class="<%= ruta === '/admin' ? 'activo' : '' %>">Resumen</a>
+      <a href="/admin/autos" class="<%= ruta.startsWith('/admin/autos') ? 'activo' : '' %>">Autos</a>
+      <a href="/admin/solicitudes" class="<%= ruta.startsWith('/admin/solicitudes') ? 'activo' : '' %>">Solicitudes</a>
+      <a href="/admin/caja" class="<%= ruta.startsWith('/admin/caja') ? 'activo' : '' %>">Caja</a>
+      <a href="/admin/precios" class="<%= ruta.startsWith('/admin/precios') ? 'activo' : '' %>">Precios mercado</a>
+      <a href="/admin/configuracion" class="<%= ruta.startsWith('/admin/configuracion') ? 'activo' : '' %>">Configuración</a>
+      <a href="/" target="_blank" rel="noopener">Ver catálogo ↗</a>
+      <form method="post" action="/admin/salir" class="inline"><input type="hidden" name="_csrf" value="<%= csrf() %>"><button class="link-btn">Salir (<%= usuario %>)</button></form>
+    </nav>
+    <% } %>
+  </div>
+</header>
+<main class="contenedor adm-main">
+<%- include('flash') %>

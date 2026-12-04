@@ -1,0 +1,67 @@
+<%- include('../partials/admin-header') %>
+<div class="cabecera">
+  <div>
+    <p class="codigo">Recibida <%= sol.created_at.slice(0, 16) %> · <span class="estado estado-sol-<%= sol.estado %>"><%= cat.ESTADOS_SOLICITUD[sol.estado] %></span></p>
+    <h1><%= [sol.marca, sol.modelo, sol.anio].filter(Boolean).join(' ') || 'Auto sin datos' %></h1>
+  </div>
+  <div class="acciones">
+    <% if (wa(sol.telefono)) { %><a class="btn btn-wa" target="_blank" rel="noopener" href="<%= wa(sol.telefono, `Hola ${sol.nombre}, le escribimos de ${s.marca_nombre} por su ${[sol.marca, sol.modelo, sol.anio].filter(Boolean).join(' ')}.`) %>">Escribir por WhatsApp</a><% } %>
+    <% if (sol.auto_id) { %><a class="btn btn-borde" href="/admin/autos/<%= sol.auto_id %>">Ver auto comprado</a>
+    <% } else if (sol.estado !== 'descartado') { %><a class="btn" href="/admin/autos/nuevo?solicitud=<%= sol.id %>">Lo compré → registrar</a><% } %>
+  </div>
+</div>
+<div class="dos-col">
+  <div>
+    <section class="panel">
+      <h2>Datos</h2>
+      <dl class="especificaciones">
+        <div><dt>Persona</dt><dd><%= sol.nombre %></dd></div>
+        <div><dt>Celular</dt><dd><%= sol.telefono %></dd></div>
+        <div><dt>Kilometraje</dt><dd><%= sol.kilometraje != null ? $.formatoNumero(sol.kilometraje) + ' km' : '—' %></dd></div>
+        <div><dt>Estado del auto</dt><dd><%= cat.ESTADOS_AUTO_CLIENTE[sol.estado_auto] || '—' %></dd></div>
+        <div><dt>Pide</dt><dd><%= sol.precio_esperado ? $.usd(sol.precio_esperado) : '—' %></dd></div>
+        <div><dt>Llegó por</dt><dd><%= cat.CANALES[sol.canal] || '—' %></dd></div>
+      </dl>
+      <% if (sol.mensaje) { %><p class="notas"><%= sol.mensaje %></p><% } %>
+    </section>
+    <% if (fotos.length) { %>
+    <section class="panel">
+      <h2>Fotos que envió</h2>
+      <div class="fotos-admin">
+        <% for (const f of fotos) { %><a href="/admin/solicitudes/<%= sol.id %>/foto/<%= f.archivo %>" target="_blank"><img src="/admin/solicitudes/<%= sol.id %>/foto/mini-<%= f.archivo %>" alt="" loading="lazy"></a><% } %>
+      </div>
+    </section>
+    <% } %>
+  </div>
+  <div>
+    <section class="panel">
+      <h2>🧮 ¿Cuánto ofrecer como máximo?</h2>
+      <div class="formulario calculadora" data-calculadora>
+        <div class="fila">
+          <label>Precio al que lo venderías ($us)<input inputmode="decimal" data-c="venta"></label>
+          <label>Gastos estimados ($us)<input inputmode="decimal" data-c="gastos" placeholder="Reparación + papeles"></label>
+        </div>
+        <label>Ganancia que quieres ($us)<input inputmode="decimal" data-c="margen" value="1000"></label>
+        <p class="resultado">Oferta máxima: <strong data-c="resultado">—</strong></p>
+      </div>
+      <% if (refs.length) { %>
+      <h3>Precios vistos en el mercado</h3>
+      <table class="tabla">
+        <thead><tr><th>Fecha</th><th>Modelo</th><th>Año</th><th class="num">Precio</th></tr></thead>
+        <tbody><% for (const p of refs) { %><tr><td><%= p.fecha %></td><td><%= p.modelo %></td><td><%= p.anio || '—' %></td><td class="num"><%= $.usd(p.usd) %><%= p.vendido_rapido ? ' ⚡' : '' %></td></tr><% } %></tbody>
+      </table>
+      <% } else { %><p class="ayuda">Anota precios del mercado en "Precios mercado" para ver aquí referencias de este modelo.</p><% } %>
+    </section>
+    <section class="panel">
+      <h2>Seguimiento</h2>
+      <form method="post" action="/admin/solicitudes/<%= sol.id %>" class="formulario">
+        <input type="hidden" name="_csrf" value="<%= csrf() %>">
+        <label>Estado<select name="estado"><% for (const [k, t] of Object.entries(cat.ESTADOS_SOLICITUD)) { %><option value="<%= k %>" <%= sol.estado === k ? 'selected' : '' %>><%= t %></option><% } %></select></label>
+        <label>Oferta que le hiciste ($us)<input name="oferta" inputmode="decimal" value="<%= sol.oferta || '' %>"></label>
+        <label>Notas<textarea name="notas" rows="3"><%= sol.notas || '' %></textarea></label>
+        <button class="btn">Guardar</button>
+      </form>
+    </section>
+  </div>
+</div>
+<%- include('../partials/admin-footer') %>

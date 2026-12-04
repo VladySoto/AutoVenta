@@ -1,0 +1,49 @@
+<%- include('../partials/admin-header') %>
+<div class="cabecera"><h1>Configuración</h1></div>
+<div class="dos-col">
+  <section class="panel">
+    <h2>Marca y contacto</h2>
+    <form method="post" action="/admin/configuracion" class="formulario">
+      <input type="hidden" name="_csrf" value="<%= csrf() %>">
+      <label>Nombre de la marca<input name="marca_nombre" required value="<%= s.marca_nombre %>"></label>
+      <label>Eslogan<input name="marca_eslogan" value="<%= s.marca_eslogan %>"></label>
+      <div class="fila">
+        <label>WhatsApp del negocio<input name="whatsapp" value="<%= s.whatsapp %>" placeholder="Ej. 71234567" inputmode="tel"></label>
+        <label>Teléfono (opcional)<input name="telefono" value="<%= s.telefono %>"></label>
+      </div>
+      <label>Dirección<input name="direccion" value="<%= s.direccion %>"></label>
+      <label>Horario<input name="horario" value="<%= s.horario %>"></label>
+      <label>Link de Facebook<input name="facebook_url" type="url" value="<%= s.facebook_url %>" placeholder="https://facebook.com/..."></label>
+      <label>Link de TikTok<input name="tiktok_url" type="url" value="<%= s.tiktok_url %>" placeholder="https://tiktok.com/@..."></label>
+      <div class="fila">
+        <label>Tipo de cambio (Bs por $us)<input name="tipo_cambio" required inputmode="decimal" value="<%= s.tipo_cambio %>"></label>
+        <label>Alerta de auto estancado (días)<input name="dias_alerta" type="number" min="1" value="<%= s.dias_alerta %>"></label>
+      </div>
+      <p class="ayuda">El tipo de cambio se usa para mostrar precios en Bs y como valor inicial al registrar compras, gastos y ventas.</p>
+      <button class="btn">Guardar</button>
+    </form>
+  </section>
+  <section class="panel" id="usuarios">
+    <h2>Usuarios</h2>
+    <ul class="lista"><% for (const u of usuarios) { %><li><%= u.username %> <small>(desde <%= u.created_at.slice(0, 10) %>)</small></li><% } %></ul>
+    <h3>Agregar usuario (socio o empleado)</h3>
+    <form method="post" action="/admin/usuarios" class="formulario">
+      <input type="hidden" name="_csrf" value="<%= csrf() %>">
+      <div class="fila">
+        <label>Usuario<input name="usuario" required autocapitalize="none" autocomplete="off"></label>
+        <label>Contraseña<input name="clave" type="password" required minlength="8" autocomplete="new-password"></label>
+      </div>
+      <button class="btn btn-borde">Crear usuario</button>
+    </form>
+    <h3>Cambiar mi contraseña</h3>
+    <form method="post" action="/admin/clave" class="formulario">
+      <input type="hidden" name="_csrf" value="<%= csrf() %>">
+      <div class="fila">
+        <label>Actual<input name="actual" type="password" required autocomplete="current-password"></label>
+        <label>Nueva<input name="nueva" type="password" required minlength="8" autocomplete="new-password"></label>
+      </div>
+      <button class="btn btn-borde">Cambiar</button>
+    </form>
+  </section>
+</div>
+<%- include('../partials/admin-footer') %>

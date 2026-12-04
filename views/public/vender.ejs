@@ -1,0 +1,47 @@
+<%- include('../partials/pub-header') %>
+<section class="contenedor angosto">
+  <h1>Vende tu auto al contado</h1>
+  <p class="intro">Déjanos los datos y algunas fotos de tu auto. Te contactamos con una oferta. <strong>Pagamos al contado</strong> y nos encargamos de los papeles.</p>
+  <% if (error) { %><div class="aviso aviso-error"><%= error %></div><% } %>
+  <form class="formulario tarjeta-form" method="post" action="/vender" enctype="multipart/form-data">
+    <input type="hidden" name="_csrf" value="<%= csrf() %>">
+    <div class="trampa" aria-hidden="true"><label>Sitio web <input name="sitio_web" tabindex="-1" autocomplete="off"></label></div>
+    <fieldset>
+      <legend>Tus datos</legend>
+      <label>Nombre *<input name="nombre" required maxlength="80" value="<%= datos.nombre || '' %>" autocomplete="name"></label>
+      <label>Celular / WhatsApp *<input name="telefono" required maxlength="20" inputmode="tel" value="<%= datos.telefono || '' %>" autocomplete="tel" placeholder="Ej. 71234567"></label>
+    </fieldset>
+    <fieldset>
+      <legend>Tu auto</legend>
+      <div class="fila">
+        <label>Marca *<input name="marca" required maxlength="40" value="<%= datos.marca || '' %>" placeholder="Ej. Toyota"></label>
+        <label>Modelo<input name="modelo" maxlength="40" value="<%= datos.modelo || '' %>" placeholder="Ej. RAV4"></label>
+      </div>
+      <div class="fila">
+        <label>Año<input name="anio" type="number" min="1950" max="2030" value="<%= datos.anio || '' %>"></label>
+        <label>Kilometraje<input name="kilometraje" inputmode="numeric" value="<%= datos.kilometraje || '' %>" placeholder="Ej. 120000"></label>
+      </div>
+      <label>Estado del auto
+        <select name="estado_auto">
+          <% for (const [k, v] of Object.entries(cat.ESTADOS_AUTO_CLIENTE)) { %><option value="<%= k %>" <%= datos.estado_auto === k ? 'selected' : '' %>><%= v %></option><% } %>
+        </select>
+      </label>
+      <label>¿Cuánto pides? ($us, opcional)<input name="precio_esperado" inputmode="numeric" value="<%= datos.precio_esperado || '' %>"></label>
+      <label>Comentarios<textarea name="mensaje" rows="3" maxlength="1000" placeholder="Ej. Papeles al día, tiene un choque leve atrás…"><%= datos.mensaje || '' %></textarea></label>
+      <label>Fotos (hasta 6)<input type="file" name="fotos" accept="image/*" multiple data-max-archivos="6"></label>
+      <p class="ayuda">Frente, atrás, costados, tablero (kilometraje) e interior.</p>
+    </fieldset>
+    <label>¿Cómo nos conociste?
+      <select name="canal">
+        <option value="">Elegir…</option>
+        <% for (const [k, v] of Object.entries(cat.CANALES)) { %><option value="<%= k %>" <%= datos.canal === k ? 'selected' : '' %>><%= v %></option><% } %>
+      </select>
+    </label>
+    <button class="btn btn-grande btn-acento" data-enviando="Enviando…">Enviar y recibir oferta</button>
+    <p class="ayuda">Usamos tus datos solo para contactarte sobre tu auto.</p>
+  </form>
+  <% if (wa(s.whatsapp)) { %>
+  <p class="centrado">¿Prefieres hablar directo? <a href="<%= wa(s.whatsapp, 'Hola, quiero vender mi auto. Les mando fotos.') %>" target="_blank" rel="noopener">Escríbenos por WhatsApp</a></p>
+  <% } %>
+</section>
+<%- include('../partials/pub-footer', { waTexto: 'Hola, quiero vender mi auto. Les mando fotos.' }) %>
