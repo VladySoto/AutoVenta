@@ -123,6 +123,12 @@ module.exports = function rutasPublicas(db, dirs) {
     res.render('public/gracias', { titulo: '¡Listo!', mensajeGracias: 'Te escribiremos por WhatsApp apenas tengamos un auto como el que buscas.' });
   });
 
+  // Para que el hosting sepa que el sistema está funcionando
+  router.get('/salud', (req, res) => {
+    db.prepare('SELECT 1').get();
+    res.json({ ok: true });
+  });
+
   router.get('/robots.txt', (req, res) => res.type('text').send('User-agent: *\nDisallow: /admin\n'));
 
   return router;

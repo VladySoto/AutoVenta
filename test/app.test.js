@@ -321,3 +321,9 @@ test('hoja QR, contratos/recibos y documentos privados', async () => {
   // No se puede pedir el documento a través de otro auto
   assert.strictEqual((await agent.get(`/admin/autos/1/archivos/${doc.archivo}`)).status, 404);
 });
+
+test('ruta de salud para el hosting', async () => {
+  const r = await request(app).get('/salud');
+  assert.strictEqual(r.status, 200);
+  assert.deepStrictEqual(r.body, { ok: true });
+});
