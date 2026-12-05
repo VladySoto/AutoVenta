@@ -38,7 +38,7 @@ module.exports = function rutasPublicas(db, dirs) {
       db.prepare('UPDATE autos SET visitas = visitas + 1 WHERE id = ?').run(auto.id);
     }
     const fotos = db.prepare('SELECT archivo FROM fotos WHERE auto_id = ? ORDER BY orden, id').all(auto.id);
-    const base = `${req.protocol}://${req.get('host')}`;
+    const base = `${req.protocol}://${req.host}`;
     res.render('public/auto', {
       titulo: `${auto.marca} ${auto.modelo} ${auto.anio || ''}`.trim(),
       auto: { ...auto, verificado: papelesVerificados(auto) },

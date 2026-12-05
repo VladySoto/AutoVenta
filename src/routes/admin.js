@@ -155,7 +155,7 @@ module.exports = function rutasAdmin(db, dirs) {
     const gastos = db.prepare('SELECT * FROM gastos WHERE auto_id = ? ORDER BY fecha DESC, id DESC').all(auto.id)
       .map((g) => ({ ...g, usd: aUsd(g.monto, g.moneda, g.tc) }));
     const fotos = db.prepare('SELECT * FROM fotos WHERE auto_id = ? ORDER BY orden, id').all(auto.id);
-    const base = `${req.protocol}://${req.get('host')}`;
+    const base = `${req.protocol}://${req.host}`;
     const refs = db.prepare('SELECT * FROM precios_ref WHERE marca = ? COLLATE NOCASE AND modelo = ? COLLATE NOCASE ORDER BY fecha DESC LIMIT 10')
       .all(auto.marca, auto.modelo).map((p) => ({ ...p, usd: aUsd(p.precio, p.moneda, p.tc) }));
     res.render('admin/auto', {
@@ -170,7 +170,7 @@ module.exports = function rutasAdmin(db, dirs) {
   // Hoja con QR para el parabrisas (feria, local)
   router.get('/autos/:id/hoja', cargarAuto, async (req, res, next) => {
     try {
-      const base = `${req.protocol}://${req.get('host')}`;
+      const base = `${req.protocol}://${req.host}`;
       const url = `${base}/auto/${req.auto.codigo}`;
       const wa = enlaceWhatsapp(req.settings.whatsapp, `Hola, vi el ${req.auto.marca} ${req.auto.modelo} ${req.auto.anio || ''} (código ${req.auto.codigo}). ¿Sigue disponible?`);
       const opciones = { type: 'svg', margin: 1, errorCorrectionLevel: 'M', color: { dark: '#0f2742', light: '#ffffff' } };
@@ -416,7 +416,7 @@ module.exports = function rutasAdmin(db, dirs) {
   router.get('/compradores/:id', (req, res) => {
     const c = db.prepare('SELECT * FROM compradores WHERE id = ?').get(entero(req.params.id));
     if (!c) return res.status(404).render('error', { titulo: 'No encontrado', mensaje: 'Ese comprador no existe.' });
-    const base = `${req.protocol}://${req.get('host')}`;
+    const base = `${req.protocol}://${req.host}`;
     res.render('admin/comprador', { titulo: c.nombre, c, autos: negocio.autosPara(db, c), base });
   });
 
